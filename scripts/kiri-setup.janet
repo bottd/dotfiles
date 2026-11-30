@@ -1,0 +1,61 @@
+(import spork/sh)
+
+# Runs at every Plasma login (home/linux/plasma.nix autostarts it). Kiri keeps
+# its mode in kwinrc ([Plugins] kiriEnabled): with no mode chosen yet this
+# starts Kiri mode, and after that the Meta+Ctrl+Shift+K choice sticks. The
+# niri config's binds and theme are imported again on each login, so a
+# light/dark switch reaches Kiri too.
+
+(defn ini-value
+  "The value of key in [group] of a KConfig file's text, or nil."
+  [text group key]
+  (def header (string "[" group "]"))
+  (def prefix (string key "="))
+  (var current nil)
+  (var found nil)
+  (each line (string/split "\n" text)
+    (def l (string/trim line))
+    (cond
+      (string/has-prefix? "[" l) (set current l)
+      (and (= current header) (string/has-prefix? prefix l))
+      (set found (string/slice l (length prefix)))))
+  found)
+
+(defn mode-chosen? [kwinrc]
+  (not (nil? (ini-value kwinrc "Plugins" "kiriEnabled"))))
+
+(defn config-home []
+  (or (os/getenv "XDG_CONFIG_HOME") (string (os/getenv "HOME") "/.config")))
+
+(defn slurp-or-empty [path]
+  (try (string (slurp path)) ([_] "")))
+
+(defn setup [niri-config]
+  (unless (mode-chosen? (slurp-or-empty (string (config-home) "/kwinrc")))
+    (sh/exec "kiri-mode" "kiri" "--no-osd"))
+  # The program binds are home/linux/plasma.nix's: most niri ones call
+  # Quickshell or swaylock, which don't run under Plasma.
+  (when (and niri-config (os/stat niri-config))
+    (sh/exec "niri2kiri" niri-config "--apply" "--no-spawn"))
+  # System Settings' default Meta+I would clash with the niri bind
+  # (previous desktop). kglobalaccel reads this at login.
+  (sh/exec "kwriteconfig6" "--file" "kglobalshortcutsrc"
+           "--group" "services" "--group" "systemsettings.desktop"
+           "--key" "_launch" "none"))
+
+(defn selftest []
+  (def rc "[Desktops]\nNumber=1\n\n[Plugins]\nslideEnabled=false\nkiriEnabled=false\n\n[Script-kiri]\nkiriEnabled=true\n")
+  (assert (= "false" (ini-value rc "Plugins" "kiriEnabled")))
+  (assert (= "1" (ini-value rc "Desktops" "Number")))
+  (assert (nil? (ini-value rc "Plugins" "kiri")))
+  (assert (nil? (ini-value rc "Windows" "FocusPolicy")))
+  (assert (mode-chosen? rc))
+  (assert (not (mode-chosen? "[Plugins]\nslideEnabled=false\n[Script-kiri]\nkiriEnabled=true\n")))
+  (assert (not (mode-chosen? "")))
+  (assert (= "true" (ini-value "[Plugins]\r\n  kiriEnabled=true  \r\n" "Plugins" "kiriEnabled")))
+  (print "ok"))
+
+(defn main [script & args]
+  (case (first args)
+    "selftest" (selftest)
+    (setup (first args))))
