@@ -12,7 +12,7 @@
     username = "drakeb";
     autologin = true;
     features = {
-      desktopEnvironment = "niri";
+      desktopEnvironment = "plasma";
       gaming = true;
     };
     stateVersion = {

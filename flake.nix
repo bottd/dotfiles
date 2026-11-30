@@ -48,8 +48,8 @@
       inputs.home-manager.follows = "home-manager";
     };
     niri.url = "github:sodiboo/niri-flake";
-    aurelia = {
-      url = "github:Drackrath/Aurelia";
+    kiri = {
+      url = "github:SeniorMatt/kiri";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mac-app-util = {

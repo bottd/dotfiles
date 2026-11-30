@@ -47,6 +47,8 @@ in
       Description = "Niri wallpaper";
       After = [ "graphical-session.target" ];
       PartOf = [ "graphical-session.target" ];
+      # Plasma starts graphical-session.target too; it draws its own wallpaper.
+      ConditionEnvironment = "!XDG_CURRENT_DESKTOP=KDE";
     };
     Service = {
       ExecStart = "${pkgs.swaybg}/bin/swaybg -i ${wallpaper} -m fill -o DP-3 -i ${portraitWallpaper} -m fill";

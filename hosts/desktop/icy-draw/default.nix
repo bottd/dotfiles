@@ -15,6 +15,7 @@
   libxcb,
   openssl,
   fontconfig,
+  zstd,
 }:
 
 # Not in nixpkgs and upstream ships no flake, so it's packaged here. IcyDraw is
@@ -57,6 +58,7 @@ rustPlatform.buildRustPackage rec {
     alsa-lib
     openssl # openssl-sys, pulled in via the collaboration feature
     fontconfig
+    zstd # zstd-sys links the system lib through pkg-config
     libxkbcommon
     libGL
     wayland

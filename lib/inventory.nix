@@ -73,6 +73,7 @@ let
                         types.enum [
                           "niri"
                           "mango"
+                          "plasma"
                           "macos"
                         ]
                       );

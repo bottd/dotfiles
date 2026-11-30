@@ -2,7 +2,18 @@
 {
   programs.obs-studio = {
     enable = true;
-    plugins = [ pkgs.obs-studio-plugins.obs-advanced-masks ];
+    plugins = [
+      # GCC 16 makes -Wdiscarded-qualifiers an error, and upstream assigns
+      # strrchr()'s const result to a char * (obs-utils.c). Drop once fixed.
+      (pkgs.obs-studio-plugins.obs-advanced-masks.overrideAttrs (old: {
+        env = (old.env or { }) // {
+          NIX_CFLAGS_COMPILE = toString [
+            (old.env.NIX_CFLAGS_COMPILE or "")
+            "-Wno-error=discarded-qualifiers"
+          ];
+        };
+      }))
+    ];
   };
 
   # Shadow OBS's desktop entry to run unscaled — the preview's click

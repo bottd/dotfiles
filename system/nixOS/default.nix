@@ -34,5 +34,6 @@
     ./niri
     (if autologin then ./greetd.nix else ./sddm.nix)
   ]
-  ++ lib.optional (features.desktopEnvironment == "mango") ./mango.nix;
+  ++ lib.optional (features.desktopEnvironment == "mango") ./mango.nix
+  ++ lib.optional (features.desktopEnvironment == "plasma") ./plasma.nix;
 }
