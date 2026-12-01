@@ -72,28 +72,32 @@
           '        const newColumn = new Column(newGrid, newGrid.getLastFocusedColumn() ?? newGrid.getLastColumn());
                   const fromWidth = column.getRegularWidth();
                   const fixed = column.fixedWidth;
-                  window.moveToColumn(newColumn, true, wasFocused ? FocusPassing.Type.Immediate : FocusPassing.Type.None);
-                  newColumn.refitToArea(fromArea.width, fromWidth, fixed, fromArea.height);' \
+                  holdCursorWarp(() => {
+                      window.moveToColumn(newColumn, true, wasFocused ? FocusPassing.Type.Immediate : FocusPassing.Type.None);
+                      newColumn.refitToArea(fromArea.width, fromWidth, fixed, fromArea.height);' \
           '        const stack = newGrid.getStackColumn();
                   const newColumn = stack ?? new Column(newGrid, newGrid.getLastFocusedColumn() ?? newGrid.getLastColumn());
                   const fromWidth = column.getRegularWidth();
                   const fixed = column.fixedWidth;
-                  window.moveToColumn(newColumn, true, wasFocused ? FocusPassing.Type.Immediate : FocusPassing.Type.None);
-                  if (stack === null) {
-                      newColumn.refitToArea(fromArea.width, fromWidth, fixed, fromArea.height);
-                  }'
+                  holdCursorWarp(() => {
+                      window.moveToColumn(newColumn, true, wasFocused ? FocusPassing.Type.Immediate : FocusPassing.Type.None);
+                      if (stack === null) {
+                          newColumn.refitToArea(fromArea.width, fromWidth, fixed, fromArea.height);
+                      }'
 
           # column-move-to-monitor-* (window-move-to-monitor-* lands here for a lone window).
           substituteInPlace src/lib/keyBindings/Actions.ts --replace-fail \
           '        column.homeOutput = undefined;
-                  column.moveToGrid(newGrid, newGrid.getLastFocusedColumn() ?? newGrid.getLastColumn());' \
+                  holdCursorWarp(() => {
+                      column.moveToGrid(newGrid, newGrid.getLastFocusedColumn() ?? newGrid.getLastColumn());' \
           '        column.homeOutput = undefined;
                   const stack = column.getWindowCount() === 1 ? newGrid.getStackColumn() : null;
-                  if (stack !== null) {
-                      window.moveToColumn(stack, true, wasFocused ? FocusPassing.Type.Immediate : FocusPassing.Type.None);
-                  } else {
-                      column.moveToGrid(newGrid, newGrid.getLastFocusedColumn() ?? newGrid.getLastColumn());
-                  }'
+                  holdCursorWarp(() => {
+                      if (stack !== null) {
+                          window.moveToColumn(stack, true, wasFocused ? FocusPassing.Type.Immediate : FocusPassing.Type.None);
+                      } else {
+                          column.moveToGrid(newGrid, newGrid.getLastFocusedColumn() ?? newGrid.getLastColumn());
+                      }'
 
           # column-move-to-desktop-* (window-move-to-desktop-* lands here for a lone window).
           substituteInPlace src/lib/keyBindings/Actions.ts --replace-fail \
