@@ -23,6 +23,10 @@ in
   xdg.dataFile =
     bind "terminal" "ghostty" "Meta+Return" // bind "lock" "loginctl lock-session" "Meta+Alt+L";
 
+  # Plasma's kde-gtk-config rewrites ~/.gtkrc-2.0 in place, turning stylix's
+  # symlink into a plain file that then blocks home-manager activation.
+  gtk.gtk2.force = true;
+
   xdg.configFile."autostart/kiri-setup.desktop".text = ''
     [Desktop Entry]
     Type=Application
