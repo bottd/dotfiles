@@ -1924,9 +1924,7 @@ declare global {
      * @default "for_macos_option_modifier"
      */
     keymaps_use_physical_layout:
-      | "never"
-      | "for_macos_option_modifier"
-      | "force";
+      "never" | "for_macos_option_modifier" | "force";
     /**
      * The keyboard layout to use when {@link glide.o.keymaps_use_physical_layout} is set to `ts:"force"`.
      *
@@ -2430,11 +2428,7 @@ declare global {
     };
     // @docs-expand-type-body
     export type AddonType =
-      | "extension"
-      | "theme"
-      | "locale"
-      | "dictionary"
-      | "sitepermission";
+      "extension" | "theme" | "locale" | "dictionary" | "sitepermission";
     export type KeyEvent = KeyboardEvent & {
       /**
        * The vim notation of the KeyEvent, e.g.
@@ -2924,7 +2918,8 @@ declare global {
      */
     create_element<TagName extends keyof HTMLElementTagNameMap | (string & {})>(
       tag_name: TagName,
-      props_or_children?: // props
+      props_or_children?:
+        // props
         | DOM.CreateElementProps<
             TagName extends keyof HTMLElementTagNameMap ? TagName : "div"
           >
@@ -2985,10 +2980,9 @@ declare global {
       : LHS extends "<"
         ? LHS | SpecialKey | `<${ModifierKey}-`
         : LHS extends `${infer S}<${infer M}-`
-          ?
-              | LHS
-              | `${S}<${M}-${Exclude<StripAngles<SingleKey>, ModifierKey>}>`
-              | `${S}<${M}-${ModifierKey}-`
+          ? | LHS
+            | `${S}<${M}-${Exclude<StripAngles<SingleKey>, ModifierKey>}>`
+            | `${S}<${M}-${ModifierKey}-`
           : LHS extends `${infer S}<`
             ? LHS | `${S}${SpecialKey}`
             : LHS extends `${infer S}-`
@@ -3101,10 +3095,7 @@ declare global {
        * extension.  content_script is logged when a content script is injected.
        */
       type OnExtensionActivityDetailsTypeTypeEnum =
-        | "api_call"
-        | "api_event"
-        | "content_script"
-        | "user_script";
+        "api_call" | "api_event" | "content_script" | "user_script";
       /**
        * The type of view where the activity occurred.  Content scripts will not have a viewType.
        */
@@ -3626,11 +3617,7 @@ declare global {
         windowId?: number;
       }
       type OnClickDataModifiersItemEnum =
-        | "Shift"
-        | "Alt"
-        | "Command"
-        | "Ctrl"
-        | "MacCtrl";
+        "Shift" | "Alt" | "Command" | "Ctrl" | "MacCtrl";
       interface Static {
         /**
          * Sets the title of the browser action. This shows up in the tooltip.
@@ -4029,10 +4016,7 @@ declare global {
        * The current captive portal state.
        */
       type OnStateChangedDetailsTypeStateEnum =
-        | "unknown"
-        | "not_captive"
-        | "unlocked_portal"
-        | "locked_portal";
+        "unknown" | "not_captive" | "unlocked_portal" | "locked_portal";
       interface Static {
         /**
          * Returns the current portal state, one of `unknown`, `not_captive`, `unlocked_portal`, `locked_portal`.
@@ -4529,11 +4513,7 @@ declare global {
        * "cause" will be "overwrite". Plan your response accordingly.
        */
       type OnChangedCause =
-        | "evicted"
-        | "expired"
-        | "explicit"
-        | "expired_overwrite"
-        | "overwrite";
+        "evicted" | "expired" | "explicit" | "expired_overwrite" | "overwrite";
       /**
        * Details to identify the cookie being retrieved.
        */
@@ -6339,9 +6319,7 @@ declare global {
       type APIEvents = APIEvent[];
       type APIEvent = "startup";
       type APIParentScope =
-        | "addon_parent"
-        | "content_parent"
-        | "devtools_parent";
+        "addon_parent" | "content_parent" | "devtools_parent";
       type APIChildScope = "addon_child" | "content_child" | "devtools_child";
       interface ExperimentAPIParentType {
         /**
@@ -6467,8 +6445,7 @@ declare global {
       }
       type DateType = string | number | Date;
       type ExtensionFileOrCode =
-        | ExtensionFileOrCodeC1Type
-        | ExtensionFileOrCodeC2Type;
+        ExtensionFileOrCodeC1Type | ExtensionFileOrCodeC2Type;
       /**
        * A plain JSON value
        */
@@ -7207,11 +7184,7 @@ declare global {
        * : The extension was installed by policy,<br><var>other</var>: The extension was installed by other means.
        */
       type ExtensionInstallType =
-        | "development"
-        | "normal"
-        | "sideload"
-        | "admin"
-        | "other";
+        "development" | "normal" | "sideload" | "admin" | "other";
       /**
        * Information about an installed extension.
        */
@@ -7474,8 +7447,7 @@ declare global {
          * Optional.
          */
         content_security_policy?:
-          | string
-          | WebExtensionManifestContentSecurityPolicyC2Type;
+          string | WebExtensionManifestContentSecurityPolicyC2Type;
         /**
          * Optional.
          */
@@ -7500,8 +7472,7 @@ declare global {
          * Optional.
          */
         web_accessible_resources?:
-          | string[]
-          | WebExtensionManifestWebAccessibleResourcesC2ItemType[];
+          string[] | WebExtensionManifestWebAccessibleResourcesC2ItemType[];
         /**
          * Optional.
          */
@@ -7650,9 +7621,7 @@ declare global {
         | "webNavigation"
         | "identity.email";
       type OptionalPermissionOrOrigin =
-        | OptionalPermission
-        | OptionalOnlyPermission
-        | MatchPattern;
+        OptionalPermission | OptionalOnlyPermission | MatchPattern;
       type PermissionPrivileged =
         | "mozillaAddons"
         | "activityLog"
@@ -7672,8 +7641,7 @@ declare global {
         | "websiteContent";
       type DataCollectionPermission = CommonDataCollectionPermission | "none";
       type OptionalDataCollectionPermission =
-        | CommonDataCollectionPermission
-        | "technicalAndInteraction";
+        CommonDataCollectionPermission | "technicalAndInteraction";
       type PermissionNoPrompt =
         | OptionalPermissionNoPrompt
         | PermissionPrivileged
@@ -7753,9 +7721,7 @@ declare global {
         gecko_android?: GeckoAndroidSpecificProperties;
       }
       type MatchPattern =
-        | "<all_urls>"
-        | MatchPatternRestricted
-        | MatchPatternUnestricted;
+        "<all_urls>" | MatchPatternRestricted | MatchPatternUnestricted;
       /**
        * Same as MatchPattern above, but excludes <all_urls>
        */
@@ -7906,9 +7872,7 @@ declare global {
         uriTemplate: ExtensionURL | HttpURL;
       }
       type ThemeColor =
-        | string
-        | [number, number, number]
-        | [number, number, number, number];
+        string | [number, number, number] | [number, number, number, number];
       interface ThemeExperiment {
         /**
          * Optional.
@@ -7977,16 +7941,13 @@ declare global {
        * The 'split' value is not supported.
        */
       type WebExtensionManifestIncognitoEnum =
-        | "not_allowed"
-        | "spanning"
-        | "split";
+        "not_allowed" | "spanning" | "split";
       /**
        * Only supported for page/scripts; not for service_worker yet, see bug 1775574
        */
       type WebExtensionManifestBackgroundTypeEnum = "module" | "classic";
       type WebExtensionManifestBackgroundPreferredEnvironmentItemEnum =
-        | "service_worker"
-        | "document";
+        "service_worker" | "document";
       interface WebExtensionManifestBackgroundType {
         /**
          * Optional.
@@ -8268,10 +8229,7 @@ declare global {
        * Defines the location the browserAction will appear by default.  The default location is navbar.
        */
       type ActionManifestDefaultAreaEnum =
-        | "navbar"
-        | "menupanel"
-        | "tabstrip"
-        | "personaltoolbar";
+        "navbar" | "menupanel" | "tabstrip" | "personaltoolbar";
       interface ThemeExperimentImagesType {
         [s: string]: unknown;
       }
@@ -8466,20 +8424,11 @@ declare global {
         | "right center"
         | "right top";
       type ThemeTypePropertiesAdditionalBackgroundsTilingItemEnum =
-        | "no-repeat"
-        | "repeat"
-        | "repeat-x"
-        | "repeat-y";
+        "no-repeat" | "repeat" | "repeat-x" | "repeat-y";
       type ThemeTypePropertiesColorSchemeEnum =
-        | "auto"
-        | "light"
-        | "dark"
-        | "system";
+        "auto" | "light" | "dark" | "system";
       type ThemeTypePropertiesContentColorSchemeEnum =
-        | "auto"
-        | "light"
-        | "dark"
-        | "system";
+        "auto" | "light" | "dark" | "system";
       interface ThemeTypePropertiesType {
         /**
          * Optional.
@@ -8851,11 +8800,7 @@ declare global {
         targetElementId?: number;
       }
       type OnClickDataModifiersItemEnum =
-        | "Shift"
-        | "Alt"
-        | "Command"
-        | "Ctrl"
-        | "MacCtrl";
+        "Shift" | "Alt" | "Command" | "Ctrl" | "MacCtrl";
       /**
        * ContextType to override, to allow menu items from other extensions in the menu. Currently only 'bookmark' and 'tab' are
        * supported. showDefaults cannot be used with this option.
@@ -8978,12 +8923,7 @@ declare global {
        * If known, the type of network connection that is avialable.
        */
       type NetworkLinkInfoTypeEnum =
-        | "unknown"
-        | "ethernet"
-        | "usb"
-        | "wifi"
-        | "wimax"
-        | "mobile";
+        "unknown" | "ethernet" | "usb" | "wifi" | "wimax" | "mobile";
       interface Static {
         /**
          * Returns the $(ref:NetworkLinkInfo) of the current network connection.
@@ -9292,9 +9232,7 @@ declare global {
        * take place in a new selected tab.
        */
       type OnInputEnteredDisposition =
-        | "currentTab"
-        | "newForegroundTab"
-        | "newBackgroundTab";
+        "currentTab" | "newForegroundTab" | "newBackgroundTab";
       /**
        * A suggest result.
        */
@@ -9453,11 +9391,7 @@ declare global {
         tabId: number;
       }
       type OnClickDataModifiersItemEnum =
-        | "Shift"
-        | "Alt"
-        | "Command"
-        | "Ctrl"
-        | "MacCtrl";
+        "Shift" | "Alt" | "Command" | "Ctrl" | "MacCtrl";
       interface Static {
         /**
          * Shows the page action. The page action is shown whenever the tab is selected.
@@ -9792,11 +9726,7 @@ declare global {
        * The type of proxy to use.
        */
       type ProxyConfigProxyTypeEnum =
-        | "none"
-        | "autoDetect"
-        | "system"
-        | "manual"
-        | "autoConfig";
+        "none" | "autoDetect" | "system" | "manual" | "autoConfig";
       /**
        * Fired when proxy data is needed for a request.
        */
@@ -9984,12 +9914,7 @@ declare global {
        * The operating system the browser is running on.
        */
       type PlatformOs =
-        | "mac"
-        | "win"
-        | "android"
-        | "cros"
-        | "linux"
-        | "openbsd";
+        "mac" | "win" | "android" | "cros" | "linux" | "openbsd";
       /**
        * The machine's processor architecture.
        */
@@ -10040,9 +9965,7 @@ declare global {
        * Result of the update check.
        */
       type RequestUpdateCheckStatus =
-        | "throttled"
-        | "no_update"
-        | "update_available";
+        "throttled" | "no_update" | "update_available";
       /**
        * The reason that this event is being dispatched.
        */
@@ -13668,19 +13591,12 @@ declare global {
         | "other";
       type OnBeforeRequestOptions = "blocking" | "requestBody" | "extraHeaders";
       type OnBeforeSendHeadersOptions =
-        | "requestHeaders"
-        | "blocking"
-        | "extraHeaders";
+        "requestHeaders" | "blocking" | "extraHeaders";
       type OnSendHeadersOptions = "requestHeaders" | "extraHeaders";
       type OnHeadersReceivedOptions =
-        | "blocking"
-        | "responseHeaders"
-        | "extraHeaders";
+        "blocking" | "responseHeaders" | "extraHeaders";
       type OnAuthRequiredOptions =
-        | "responseHeaders"
-        | "blocking"
-        | "asyncBlocking"
-        | "extraHeaders";
+        "responseHeaders" | "blocking" | "asyncBlocking" | "extraHeaders";
       type OnResponseStartedOptions = "responseHeaders" | "extraHeaders";
       type OnBeforeRedirectOptions = "responseHeaders" | "extraHeaders";
       type OnCompletedOptions = "responseHeaders" | "extraHeaders";
@@ -13930,9 +13846,7 @@ declare global {
        */
       // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
       type BlockingResponseOrPromiseOrVoid =
-        | BlockingResponse
-        | Promise<BlockingResponse>
-        | void;
+        BlockingResponse | Promise<BlockingResponse> | void;
       /**
        * "uninitialized": The StreamFilter is not fully initialized. No methods may be called until a "start" event has been
        * received.
@@ -14849,18 +14763,12 @@ declare global {
        * Protocol version if state is "secure"
        */
       type SecurityInfoProtocolVersionEnum =
-        | "TLSv1"
-        | "TLSv1.1"
-        | "TLSv1.2"
-        | "TLSv1.3"
-        | "unknown";
+        "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
       /**
        * The type of certificate error that was overridden for this connection, if any.
        */
       type SecurityInfoOverridableErrorCategoryEnum =
-        | "trust_error"
-        | "domain_mismatch"
-        | "expired_or_not_yet_valid";
+        "trust_error" | "domain_mismatch" | "expired_or_not_yet_valid";
       /**
        * Contains the HTTP request body data. Only provided if extraInfoSpec contains 'requestBody'.
        */
@@ -15161,11 +15069,7 @@ declare global {
        * for example when querying closed windows from the $(ref:sessions) API.
        */
       type WindowState =
-        | "normal"
-        | "minimized"
-        | "maximized"
-        | "fullscreen"
-        | "docked";
+        "normal" | "minimized" | "maximized" | "fullscreen" | "docked";
       interface Window {
         /**
          * The ID of the window. Window IDs are unique within a browser session. Under some circumstances a Window may not be
@@ -15780,20 +15684,12 @@ declare global {
          * The minimum TLS version supported.
          */
         type TlsVersionRestrictionConfigMinimumEnum =
-          | "TLSv1"
-          | "TLSv1.1"
-          | "TLSv1.2"
-          | "TLSv1.3"
-          | "unknown";
+          "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
         /**
          * The maximum TLS version supported.
          */
         type TlsVersionRestrictionConfigMaximumEnum =
-          | "TLSv1"
-          | "TLSv1.1"
-          | "TLSv1.2"
-          | "TLSv1.3"
-          | "unknown";
+          "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3" | "unknown";
         interface Static {
           /**
            * If enabled, the browser attempts to speed up your web browsing experience by pre-resolving DNS entries,
@@ -15846,9 +15742,7 @@ declare global {
          * The mode for tracking protection.
          */
         type TrackingProtectionModeOption =
-          | "always"
-          | "never"
-          | "private_browsing";
+          "always" | "never" | "private_browsing";
         /**
          * The settings for cookies.
          */

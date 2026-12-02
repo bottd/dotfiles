@@ -30,7 +30,32 @@
 (defn slurp-or-empty [path]
   (try (string (slurp path)) ([_] "")))
 
-(defn setup [niri-config]
+(defn wallpaper-script
+  "Plasma shell JS that puts landscape on wide screens and portrait on tall ones."
+  [landscape portrait]
+  (string
+    "desktops().forEach(function (d) {"
+    " var g = screenGeometry(d.screen);"
+    " d.wallpaperPlugin = 'org.kde.image';"
+    " d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];"
+    " d.writeConfig('Image', 'file://' + (g.height > g.width ? '" portrait "' : '" landscape "'));"
+    " });"))
+
+(defn set-wallpaper
+  "Autostart can beat plasmashell onto the bus, so retry for a while."
+  [landscape portrait]
+  (def script (wallpaper-script landscape (or portrait landscape)))
+  (var done false)
+  (var tries 0)
+  (while (and (not done) (< tries 30))
+    (set done (zero? (os/execute ["dbus-send" "--session" "--dest=org.kde.plasmashell"
+                                  "--type=method_call" "--print-reply=literal"
+                                  "/PlasmaShell" "org.kde.PlasmaShell.evaluateScript"
+                                  (string "string:" script)] :p)))
+    (unless done (os/sleep 1))
+    (++ tries)))
+
+(defn setup [niri-config &opt landscape portrait]
   (unless (mode-chosen? (slurp-or-empty (string (config-home) "/kwinrc")))
     (sh/exec "kiri-mode" "kiri" "--no-osd"))
   # The program binds are home/linux/plasma.nix's: most niri ones call
@@ -41,7 +66,8 @@
   # (previous desktop). kglobalaccel reads this at login.
   (sh/exec "kwriteconfig6" "--file" "kglobalshortcutsrc"
            "--group" "services" "--group" "systemsettings.desktop"
-           "--key" "_launch" "none"))
+           "--key" "_launch" "none")
+  (when landscape (set-wallpaper landscape portrait)))
 
 (defn selftest []
   (def rc "[Desktops]\nNumber=1\n\n[Plugins]\nslideEnabled=false\nkiriEnabled=false\n\n[Script-kiri]\nkiriEnabled=true\n")
@@ -53,9 +79,11 @@
   (assert (not (mode-chosen? "[Plugins]\nslideEnabled=false\n[Script-kiri]\nkiriEnabled=true\n")))
   (assert (not (mode-chosen? "")))
   (assert (= "true" (ini-value "[Plugins]\r\n  kiriEnabled=true  \r\n" "Plugins" "kiriEnabled")))
+  (def js (wallpaper-script "/w/land.png" "/w/port.png"))
+  (assert (string/find "'/w/port.png' : '/w/land.png'" js))
   (print "ok"))
 
 (defn main [script & args]
   (case (first args)
     "selftest" (selftest)
-    (setup (first args))))
+    (setup ;args)))
