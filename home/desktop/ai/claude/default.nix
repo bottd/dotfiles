@@ -20,11 +20,14 @@ in
   };
 
   config = {
-    home = {
-      packages = [
-        inputs.claude-code.packages.${system}.default
-      ];
+    # Only for the package and `plugins`. Its `settings` option stays unset so
+    # settings.json below remains ours.
+    programs.claude-code = {
+      enable = true;
+      package = inputs.claude-code.packages.${system}.default;
+    };
 
+    home = {
       file = {
         ".claude/settings.json".source =
           if config.claude.extraSettings == { } then

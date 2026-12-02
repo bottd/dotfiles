@@ -5,8 +5,12 @@
   ...
 }:
 {
-  # Claude Code gets impeccable through its plugin marketplace, so only OpenCode
-  # needs it from the flake. Upstream ships an OpenCode-specific build.
+  # Skill, agents and hooks in one link, straight from the flake pin. The
+  # marketplace plugin and `impeccable install` both copy themselves into
+  # ~/.claude instead and drift from the lock.
+  programs.claude-code.plugins.impeccable = "${inputs.impeccable}/plugin";
+
+  # OpenCode has no plugin loader for it; upstream ships a build for its layout.
   programs.opencode.settings.skills.paths = [ "${inputs.impeccable}/.opencode/skills" ];
   xdg.configFile."opencode/commands/impeccable.md".source =
     "${inputs.impeccable}/.opencode/commands/impeccable.md";

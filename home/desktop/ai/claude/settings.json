@@ -23,7 +23,6 @@
   "enabledPlugins": {
     "improve@improve": true,
     "lazyweb@lazyweb": true,
-    "impeccable@impeccable": true,
     "humanizer@humanizer": true
   },
   "extraKnownMarketplaces": {
@@ -31,12 +30,6 @@
       "source": {
         "source": "github",
         "repo": "shadcn/improve"
-      }
-    },
-    "impeccable": {
-      "source": {
-        "source": "github",
-        "repo": "pbakaus/impeccable"
       }
     },
     "humanizer": {
@@ -65,45 +58,5 @@
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "plugins": {},
-  "preferNativeInstaller": false,
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ ! -f '/home/drakeb/.claude/skills/impeccable/scripts/impeccable' ] || '/home/drakeb/.claude/skills/impeccable/scripts/impeccable' hook",
-            "timeout": 5,
-            "statusMessage": "Preparing build session"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ ! -f '/home/drakeb/.claude/skills/impeccable/scripts/impeccable' ] || '/home/drakeb/.claude/skills/impeccable/scripts/impeccable' hook",
-            "timeout": 5,
-            "statusMessage": "Checking UI changes"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ ! -f '/home/drakeb/.claude/skills/impeccable/scripts/impeccable' ] || '/home/drakeb/.claude/skills/impeccable/scripts/impeccable' hook",
-            "timeout": 30,
-            "statusMessage": "Design deep pass"
-          }
-        ]
-      }
-    ]
-  },
-  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop."
+  "preferNativeInstaller": false
 }
