@@ -8,6 +8,7 @@
   imports = [
     ./ai
     ./bitwarden.nix
+    ./koa
     ./language.nix
     ./neovim
     ./scripts.nix

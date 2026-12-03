@@ -62,6 +62,10 @@
       url = "github:pbakaus/impeccable";
       flake = false;
     };
+    koa = {
+      url = "git+https://tangled.org/amartin.beer/koa";
+      flake = false;
+    };
     tree-sitter-mog = {
       url = "git+https://git.drake.bot/drake/tree-sitter-mog";
       inputs.nixpkgs.follows = "nixpkgs";

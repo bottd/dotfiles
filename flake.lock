@@ -371,6 +371,22 @@
         "type": "github"
       }
     },
+    "koa": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796316780,
+        "narHash": "sha256-Sn2wmmLVDUNxLU5558FfPKjxw2lXWOiKc2PM4RUsPQU=",
+        "ref": "refs/heads/master",
+        "rev": "e113535ff43eb98c02e1f8951e181b54d861b24d",
+        "revCount": 216,
+        "type": "git",
+        "url": "https://tangled.org/amartin.beer/koa"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://tangled.org/amartin.beer/koa"
+      }
+    },
     "mac-app-util": {
       "inputs": {
         "cl-nix-lite": "cl-nix-lite",
@@ -756,6 +772,7 @@
         "home-manager": "home-manager",
         "impeccable": "impeccable",
         "kiri": "kiri",
+        "koa": "koa",
         "mac-app-util": "mac-app-util",
         "niri": "niri",
         "nix-darwin": "nix-darwin",
