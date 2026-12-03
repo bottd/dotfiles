@@ -18,8 +18,7 @@
       "Bash(git cherry-pick:*)"
     ]
   },
-  "model": "claude-opus-5-5[1m]",
-  "advisorModel": "claude-fable-5-2",
+  "model": "fable",
   "enabledPlugins": {
     "improve@improve": true,
     "lazyweb@lazyweb": true,
@@ -55,6 +54,7 @@
       ]
     }
   },
+  "advisorModel": "claude-fable-5-2",
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "plugins": {},
