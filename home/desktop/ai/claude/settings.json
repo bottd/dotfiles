@@ -18,19 +18,11 @@
       "Bash(git cherry-pick:*)"
     ]
   },
-  "model": "fable",
+  "model": "opus",
   "enabledPlugins": {
-    "improve@improve": true,
-    "lazyweb@lazyweb": true,
     "humanizer@humanizer": true
   },
   "extraKnownMarketplaces": {
-    "improve": {
-      "source": {
-        "source": "github",
-        "repo": "shadcn/improve"
-      }
-    },
     "humanizer": {
       "source": {
         "source": "github",
