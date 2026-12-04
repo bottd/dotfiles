@@ -63,8 +63,10 @@
       flake = false;
     };
     koa = {
-      url = "git+https://tangled.org/amartin.beer/koa";
-      flake = false;
+      url = "git+https://tangled.org/drake.dev/koa?ref=darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
+      # Only used by koa's dev shell; keep its dependency tree out of the lock.
+      inputs.janet-fmt.follows = "";
     };
     tree-sitter-mog = {
       url = "git+https://git.drake.bot/drake/tree-sitter-mog";
