@@ -15,6 +15,7 @@ let
 
   blinkCmp = nixpkgs-unstable.vimPlugins.blink-cmp;
   blinkPairs = nixpkgs-unstable.vimPlugins.blink-pairs;
+  libExt = pkgs.stdenv.hostPlatform.extensions.sharedLibrary; # .dylib on darwin, .so on linux
 
 in
 {
@@ -53,14 +54,15 @@ in
       # lux installs blink.* as bare rocks (no .git, no cargo build), so their
       # download/build helpers can't run. Take the native libs from nixpkgs,
       # whose versions must match the lux.toml pins (assert below).
-      # blink.cmp: `require("blink_cmp_fuzzy")` finds $rtp/lua/*.so.
+      # blink.cmp: `require("blink_cmp_fuzzy")` searches $rtp/lua/?.so on every
+      # platform; a dylib loads fine under that name.
       ".config/nvim/lua/blink_cmp_fuzzy.so".source =
         assert blinkCmp.version == "1.10.2";
-        "${blinkCmp}/target/release/libblink_cmp_fuzzy.so";
-      # blink.pairs (via blink.lib): resolves $rtp/lib/lib<name>.so.
-      ".config/nvim/lib/libblink_pairs_parser.so".source =
+        "${blinkCmp}/target/release/libblink_cmp_fuzzy${libExt}";
+      # blink.pairs (via blink.lib): resolves $rtp/lib/lib<name>.{so,dylib}.
+      ".config/nvim/lib/libblink_pairs_parser${libExt}".source =
         assert blinkPairs.version == "0.7.1";
-        "${blinkPairs}/lib/libblink_pairs_parser.so";
+        "${blinkPairs}/lib/libblink_pairs_parser${libExt}";
     };
 
     packages = with pkgs; [
