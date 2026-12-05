@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  theme,
   ...
 }:
 let
@@ -69,6 +70,10 @@ in
       ${lib.concatImapStringsSep "\n" (i: c: "palette = ${toString (i - 1)}=${c}") palette}
     '';
   };
+
+  # Rex picks its light or dark imported theme from its own appearance
+  # setting, not the system's, so pin it to the host's appearance.
+  targets.darwin.defaults."com.superlogical.rex"."Workspace.appearance" = theme.appearance;
 
   # Same hook `rex skill setup` writes; the skill stub lives in ai/extensions.
   claude.extraSettings.hooks.SessionStart = [
