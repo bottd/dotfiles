@@ -357,11 +357,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796436903,
-        "narHash": "sha256-5WK7hCbvl3iwxQpQhLzzfoRtjkJmSp/Wy4GLR2fN8BQ=",
+        "lastModified": 1796514975,
+        "narHash": "sha256-gIsll7pbVFpewKirt52b6emB9rbQLjDfbDp7cDgsqmY=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "fd00b34ef636a3b69b82e500b18370664dc9274e",
+        "rev": "d33c7a73665ed8c5fa2310caf6e051b010cfdd88",
         "type": "github"
       },
       "original": {
