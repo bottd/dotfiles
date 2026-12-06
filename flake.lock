@@ -399,11 +399,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796516499,
-        "narHash": "sha256-4sID627p+MHnTNDJhLEuMJOCOMWYY0Mv6l2gB8lxHKc=",
+        "lastModified": 1796518139,
+        "narHash": "sha256-ocLEFvTp8+QSvuxeWquP3rhg6KdNHDA20gaw0KmAehY=",
         "ref": "darwin",
-        "rev": "1a88a0d71363861df89b5d5e149c0f19ae030e64",
-        "revCount": 242,
+        "rev": "82f87336469842599391139c1bf2c1b4a7164f28",
+        "revCount": 243,
         "type": "git",
         "url": "https://tangled.org/drake.dev/koa"
       },
