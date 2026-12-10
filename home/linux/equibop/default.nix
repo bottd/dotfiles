@@ -47,6 +47,7 @@ in
             cat "$themeBodyPath" > $out
             ${lib.getExe scripts.discord-ramp} ${colors.base00} ${config.stylix.polarity} >> $out
             cat ${./tokens.css} >> $out
+            cat ${./layout.css} >> $out
           '';
     };
 

@@ -1,0 +1,77 @@
+/* Sidebar on the right, server bar at the window edge (matches Glide's tabs).
+ *
+ * Discord lays the app out as one grid (.base_pog62O) whose guild list and
+ * channel list share a subgrid sidebar; the user panel spans that sidebar.
+ * The server bar can't leave the sidebar without breaking the panel, so the
+ * whole sidebar mirrors instead. Hashed class names come from Discord's
+ * shipped CSS: if Discord renames them, this silently stops applying. */
+.base_pog62O {
+  grid-template-areas:
+    "titleBar titleBar titleBar"
+    "notice notice guildsList"
+    "page channelsList guildsList" !important;
+  grid-template-columns: [start] 1fr [pageEnd] min-content [channelsEnd] min-content [end] !important;
+}
+
+.sidebar_pog62O {
+  grid-column: pageEnd / end !important;
+}
+
+/* The channel list's frame edge and rounded corner now face the server bar;
+   the resize handle moves to the edge facing the page. */
+.sidebarList_pog62O {
+  border-inline-start: none !important;
+  border-inline-end: 1px solid var(--app-frame-border) !important;
+}
+
+.sidebarListRounded_pog62O {
+  border-start-start-radius: 0 !important;
+  border-start-end-radius: var(--radius-md) !important;
+}
+
+.sidebar_pog62O:after {
+  inset-inline: 1px 0 !important;
+}
+
+.sidebarResizeHandle_pog62O {
+  inset-inline-start: 0 !important;
+  inset-inline-end: auto !important;
+  transform-origin: left !important;
+}
+
+/* Active/unread pills on the server bar's outer (right) edge. The pill
+ * (.wrapper__o8_Xq > .item__o8_Xq) sits in an unstyled container, so pin it
+ * against the guild list item instead, and mirror the notch itself. */
+.listItem_rwEpIL :has(> .wrapper__o8_Xq) {
+  position: static !important;
+}
+
+.listItem_rwEpIL .wrapper__o8_Xq {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  height: auto !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: 0 !important;
+}
+
+.item__o8_Xq {
+  margin-inline-start: 0 !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: -4px !important;
+  border-radius: 4px 0 0 4px !important;
+  transform: translateX(4px) translateZ(0) !important;
+}
+
+.item__o8_Xq.visible__o8_Xq {
+  transform: translateX(0) translateZ(0) !important;
+}
+
+.small__o8_Xq .item__o8_Xq {
+  border-radius: var(--radius-round) 0 0 var(--radius-round) !important;
+}
+
+/* Friends page: drop the Active Now column. */
+.nowPlayingColumn_zrUwGA {
+  display: none !important;
+}

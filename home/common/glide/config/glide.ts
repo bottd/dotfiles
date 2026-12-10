@@ -20,6 +20,7 @@ Promise.all([
 
 glide.prefs.set("sidebar.revamp", true);
 glide.prefs.set("sidebar.verticalTabs", true);
+glide.prefs.set("sidebar.position_start", false); // tabs on the right
 
 type Addon = glide.AddonInstallOptions & {
   url: string;
