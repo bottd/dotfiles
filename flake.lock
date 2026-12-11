@@ -357,11 +357,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796944323,
-        "narHash": "sha256-cm33mCazmh89+GLK8JnuJM9AV4Hiu34Bvs0OJXvUFj4=",
+        "lastModified": 1796949590,
+        "narHash": "sha256-ZjJ7OFr/nFoy3tokRJpalBKn+4KvRCJAnuzQXLCTU2g=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "31e4a1377910aad082ea04a4a638c79195bba67a",
+        "rev": "bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382",
         "type": "github"
       },
       "original": {
@@ -501,11 +501,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796588793,
-        "narHash": "sha256-1lnRI7RBmGIMBAAMGOdJFRi0aFO0zKooVCDtTQ8RJ1w=",
+        "lastModified": 1796951616,
+        "narHash": "sha256-ZhNMA0s3tq73tuDASYMTegvYR+zJB1pEtjI2YOn+t1Y=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "b2c7d72ed62420c33b6da2f6c8a973822bcfb566",
+        "rev": "90450f8d2603387ac9b59e1c967ff6074d42a087",
         "type": "github"
       },
       "original": {

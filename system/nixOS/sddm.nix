@@ -7,5 +7,9 @@
   # of xserver.enable / wayland.enable is set, so this line is load-bearing.
   services.xserver.enable = true;
 
-  services.displayManager.sddm.enable = true;
+  services.displayManager.sddm = {
+    enable = true;
+    # The Plasma module defaults this to true, which would skip setupScript.
+    wayland.enable = false;
+  };
 }

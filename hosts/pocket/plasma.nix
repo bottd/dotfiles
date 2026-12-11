@@ -1,0 +1,88 @@
+{ lib, pkgs, ... }:
+# Plasma + Kiri (system/nixOS/plasma.nix) with the KDE chrome stripped. The
+# per-login half (no panels, Ghostty) is in ./home.nix.
+{
+  # SDDM preselects the last-used session, which would be niri. Offering only
+  # Plasma makes it fall back to that.
+  services.displayManager.sessionPackages = lib.mkForce [
+    pkgs.kdePackages.plasma-workspace.sessions
+  ];
+
+  # Plasma turns this on by default, and nixos-hardware only enables TLP
+  # (./optimizations.nix tunes it) when it's off.
+  services.power-profiles-daemon.enable = false;
+
+  environment.plasma6.excludePackages = with pkgs.kdePackages; [
+    baloo-widgets
+    discover
+    dolphin-plugins
+    elisa
+    kate
+    khelpcenter
+    konsole
+    krdp
+    okular
+    plasma-browser-integration
+    plasma-workspace-wallpapers
+  ];
+  programs.kde-pim.enable = false;
+
+  # [$i] locks a key, so nothing already in ~/.config can override it.
+  environment.etc = lib.mapAttrs' (name: text: lib.nameValuePair "xdg/${name}" { inherit text; }) {
+    # No splash screen.
+    ksplashrc = ''
+      [KSplash]
+      Engine[$i]=none
+      Theme[$i]=None
+    '';
+
+    # No Plasma animations (Kiri's scrolling has its own) or event sounds.
+    kdeglobals = ''
+      [KDE]
+      AnimationDurationFactor[$i]=0
+
+      [Sounds]
+      Enable[$i]=false
+    '';
+
+    kwinrc = ''
+      [Plugins]
+      blurEnabled[$i]=false
+      shakecursorEnabled[$i]=false
+      screenedgeEnabled[$i]=false
+      slidingpopupsEnabled[$i]=false
+      dialogparentEnabled[$i]=false
+      fadingpopupsEnabled[$i]=false
+      loginEnabled[$i]=false
+      logoutEnabled[$i]=false
+      squashEnabled[$i]=false
+    '';
+
+    # No bouncing launch cursor.
+    klaunchrc = ''
+      [FeedbackStyle]
+      BusyCursor[$i]=false
+      TaskbarButton[$i]=false
+    '';
+
+    # Start clean, so a restored session doesn't double up Ghostty; log out
+    # without the confirmation screen.
+    ksmserverrc = ''
+      [General]
+      loginMode[$i]=emptySession
+      confirmLogout[$i]=false
+    '';
+
+    # No file indexing.
+    baloofilerc = ''
+      [Basic Settings]
+      Indexing-Enabled[$i]=false
+    '';
+
+    # No donation popups.
+    kded6rc = ''
+      [Module-donationmessage]
+      autoload[$i]=false
+    '';
+  };
+}

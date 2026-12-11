@@ -44,7 +44,9 @@
     system = "x86_64-linux";
     format = "nixos";
     username = "drakeb";
-    features.desktopEnvironment = "niri";
+    features.desktopEnvironment = "plasma";
+    # 7-8" panel: a notch above the default 12.
+    theme.baseFontSize = 14;
     nix = {
       maxJobs = 2;
       cores = 2;

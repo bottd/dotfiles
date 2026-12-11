@@ -41,10 +41,11 @@
     " d.writeConfig('Image', 'file://' + (g.height > g.width ? '" portrait "' : '" landscape "'));"
     " });"))
 
-(defn set-wallpaper
+(def remove-panels-script "panels().forEach(function (p) { p.remove(); });")
+
+(defn run-plasma-script
   "Autostart can beat plasmashell onto the bus, so retry for a while."
-  [landscape portrait]
-  (def script (wallpaper-script landscape (or portrait landscape)))
+  [script]
   (var done false)
   (var tries 0)
   (while (and (not done) (< tries 30))
@@ -54,6 +55,9 @@
                                   (string "string:" script)] :p)))
     (unless done (os/sleep 1))
     (++ tries)))
+
+(defn set-wallpaper [landscape portrait]
+  (run-plasma-script (wallpaper-script landscape (or portrait landscape))))
 
 (defn setup [niri-config &opt landscape portrait]
   (unless (mode-chosen? (slurp-or-empty (string (config-home) "/kwinrc")))
@@ -86,4 +90,6 @@
 (defn main [script & args]
   (case (first args)
     "selftest" (selftest)
+    # Strips Plasma's panels; hosts/pocket/home.nix runs it at login.
+    "no-panels" (run-plasma-script remove-panels-script)
     (setup ;args)))

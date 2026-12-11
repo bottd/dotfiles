@@ -3,11 +3,12 @@
   imports = [
     ./hardware-configuration.nix
     ./optimizations.nix
+    ./plasma.nix
     ../../system/common/linux
   ];
 
   # This panel is mounted sideways. nixos-hardware pins it with a kernel `video=`
-  # property that niri honours but the SDDM greeter ignores, so rotate the
+  # property that the compositor honours but the SDDM greeter ignores, so rotate the
   # greeter's X server here. Swap `right` for `left` if it comes up inverted.
   services.displayManager.sddm.setupScript = ''
     ${pkgs.xrandr}/bin/xrandr --output eDP-1 --rotate right
@@ -31,7 +32,7 @@
   # interactively), so declare it. auto-config pulls the APN from
   # mobile-broadband-provider-info using the SIM's operator id, so no carrier
   # details here; a carrier missing from that database needs `gsm.apn` set in
-  # the connection editor. A SIM PIN is asked for by the bar's network panel.
+  # the connection editor, as does a SIM PIN.
   # NetworkManager's default route metrics keep Ethernet and Wi-Fi ahead of
   # this, so it only carries traffic when they're down.
   networking.networkmanager.ensureProfiles.profiles.cellular = {
