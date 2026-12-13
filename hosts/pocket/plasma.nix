@@ -4,13 +4,19 @@
 {
   # SDDM preselects the last-used session, which would be niri. Offering only
   # Plasma makes it fall back to that.
-  services.displayManager.sessionPackages = lib.mkForce [
-    pkgs.kdePackages.plasma-workspace.sessions
-  ];
+  services = {
+    displayManager.sessionPackages = lib.mkForce [
+      pkgs.kdePackages.plasma-workspace.sessions
+    ];
 
-  # Plasma turns this on by default, and nixos-hardware only enables TLP
-  # (./optimizations.nix tunes it) when it's off.
-  services.power-profiles-daemon.enable = false;
+    # The niri module's Super tap → F13 (Tools), which hosts/pocket/home.nix
+    # binds to the Quickshell key overlay, as under niri.
+    keyd.enable = lib.mkForce true;
+
+    # Plasma turns this on by default, and nixos-hardware only enables TLP
+    # (./optimizations.nix tunes it) when it's off.
+    power-profiles-daemon.enable = false;
+  };
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
     baloo-widgets
@@ -56,6 +62,22 @@
       loginEnabled[$i]=false
       logoutEnabled[$i]=false
       squashEnabled[$i]=false
+
+      # niri leaves a disabled shadow out of its KDL, so niri2kiri never
+      # writes it back and the plate shadow from an older import would stick.
+      [Script-kiri]
+      shadowEnabled[$i]=false
+
+      [org.kde.kdecoration2]
+      BorderSize[$i]=None
+      BorderSizeAuto[$i]=false
+    '';
+
+    # Kiri hides tiled windows' titlebars; this squares off what's left
+    # (floating dialogs): no soft drop shadow under them.
+    breezerc = ''
+      [Common]
+      ShadowSize[$i]=ShadowNone
     '';
 
     # No bouncing launch cursor.

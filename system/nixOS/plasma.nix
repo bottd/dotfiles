@@ -27,5 +27,7 @@
   # The niri module's keyd turns a Super tap into F13, which Plasma reads as
   # the Tools key — System Settings' default shortcut — so tapping Super opened
   # Settings. KWin already opens the launcher on a bare Meta tap by itself.
-  services.keyd.enable = lib.mkForce false;
+  # Above the niri module's plain `true`, below mkForce: the pocket, which has
+  # no launcher and binds Tools to the Quickshell overlay, turns it back on.
+  services.keyd.enable = lib.mkOverride 90 false;
 }

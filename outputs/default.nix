@@ -14,5 +14,6 @@
     ./hosts.nix
     ./packages.nix
     ./press-palettes.nix
+    ./syncthing.nix
   ];
 }

@@ -158,7 +158,7 @@ PanelWindow {
                     key: "l",
                     label: "Lock",
                     description: "Locks the session, leaves everything running",
-                    command: ["systemd-run", "--user", "--collect", "--", "swaylock"]
+                    command: theme.lockCommand
                 }
             ]
         },
@@ -1104,7 +1104,7 @@ PanelWindow {
     Timer {
         id: screenshotTimer
         interval: 200
-        onTriggered: Quickshell.execDetached(["niri", "msg", "action", "screenshot"])
+        onTriggered: Quickshell.execDetached(root.theme.screenshotCommand)
     }
     Timer {
         id: dangerTimer

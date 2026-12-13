@@ -4,6 +4,7 @@
     ./hardware-configuration.nix
     ./optimizations.nix
     ./plasma.nix
+    ./sddm.nix
     ../../system/common/linux
   ];
 

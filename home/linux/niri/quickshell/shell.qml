@@ -25,6 +25,10 @@ ShellRoot {
     property string windowTitle: ""
     // mango-session exports this; niri-session sets "niri".
     readonly property bool onMango: Quickshell.env("XDG_CURRENT_DESKTOP") === "mango"
+    // Under Plasma (the pocket) the shell is only the overlay and the level
+    // popups: no bar, and no niri to ask about workspaces.
+    readonly property bool onKde: Quickshell.env("XDG_CURRENT_DESKTOP") === "KDE"
+    readonly property var barScreens: root.onKde ? [] : Quickshell.screens
     // mango's focused monitor, from `mmsg -w -o`. Sloppy focus makes it the
     // monitor under the cursor, so sheets open where you're pointing.
     property string mangoOutput: ""
@@ -94,22 +98,39 @@ ShellRoot {
         precision: SystemClock.Minutes
     }
 
+    // The bar's status reads. Under Plasma there is no bar, so nothing polls:
+    // the connection reads run once at startup and again each time the
+    // overlay opens. Brightness is never read there, which leaves
+    // backlightAvailable false and drops the overlay's Brightness entry:
+    // the pocket's brightness keys go to Plasma and its own OSD.
     Timer {
         interval: 5000
-        running: true
+        running: !root.onKde
         repeat: true
-        onTriggered: {
-            vpnProcess.running = true;
-            networkProcess.running = true;
-        }
+        onTriggered: root.refreshConnections()
     }
 
     Timer {
         interval: root.brightnessOpen ? 2000 : 45000
-        running: true
+        running: !root.onKde
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refreshBrightness()
+    }
+
+    Component.onCompleted: {
+        if (root.onKde)
+            root.refreshConnections();
+    }
+
+    onDrawerOpenChanged: {
+        if (root.drawerOpen && root.onKde)
+            root.refreshConnections();
+    }
+
+    function refreshConnections() {
+        vpnProcess.running = true;
+        networkProcess.running = true;
     }
 
     function focusedScreen() {
@@ -333,7 +354,7 @@ ShellRoot {
         id: niriEventProcess
 
         command: ["niri", "msg", "-j", "event-stream"]
-        running: !root.onMango
+        running: !root.onMango && !root.onKde
         stdout: SplitParser {
             onRead: line => root.handleNiriEvent(line)
         }
@@ -596,7 +617,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: root.barScreens
 
         PanelWindow {
             required property var modelData
@@ -612,7 +633,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: root.barScreens
 
         PanelWindow {
             id: bar

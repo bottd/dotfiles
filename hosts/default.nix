@@ -15,6 +15,7 @@
       desktopEnvironment = "plasma";
       gaming = true;
     };
+    syncthing.enable = true;
     stateVersion = {
       system = "25.05";
       home = "26.05";
@@ -45,8 +46,10 @@
     format = "nixos";
     username = "drakeb";
     features.desktopEnvironment = "plasma";
-    # 7-8" panel: a notch above the default 12.
-    theme.baseFontSize = 14;
+    syncthing.enable = true;
+    # 8.8" panel held close: the terminal (and the Dither Press sizes derived
+    # from it) runs large.
+    theme.baseFontSize = 18;
     nix = {
       maxJobs = 2;
       cores = 2;
@@ -63,6 +66,10 @@
     features = {
       desktopEnvironment = "macos";
       gaming = true;
+    };
+    syncthing = {
+      enable = true;
+      tailnetName = "macbook-pro";
     };
     stateVersion = {
       system = 6;

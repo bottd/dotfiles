@@ -170,6 +170,43 @@ in
                 airplaneToggle
               ]
             }
+            // Lock and screenshot belong to the compositor: swaylock and niri's
+            // own screenshot UI, or Plasma's under Kiri (the pocket).
+            readonly property var lockCommand: ${
+              builtins.toJSON (
+                if features.desktopEnvironment == "plasma" then
+                  [
+                    "loginctl"
+                    "lock-session"
+                  ]
+                else
+                  [
+                    "systemd-run"
+                    "--user"
+                    "--collect"
+                    "--"
+                    "swaylock"
+                  ]
+              )
+            }
+            readonly property var screenshotCommand: ${
+              builtins.toJSON (
+                if features.desktopEnvironment == "plasma" then
+                  [
+                    "spectacle"
+                    "--region"
+                    "--background"
+                    "--copy-image"
+                  ]
+                else
+                  [
+                    "niri"
+                    "msg"
+                    "action"
+                    "screenshot"
+                  ]
+              )
+            }
             // The toggle's own test, for the overlay row that says which way it will go.
             readonly property var airplaneStateCommand: ["rfkill", "-n", "-o", "SOFT"]
             readonly property var launcherCommand: ${

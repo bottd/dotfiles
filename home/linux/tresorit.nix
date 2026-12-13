@@ -37,8 +37,7 @@ in
     tresorit-launcher
   ];
 
-  xdg = {
-    dataFile."applications/tresorit-fhs.desktop".source = tresorit-desktop-entry;
-    configFile."autostart/tresorit-fhs.desktop".source = tresorit-desktop-entry;
-  };
+  # Installed but not autostarted: chalet syncs with Syncthing now
+  # (home/common/syncthing.nix); launch Tresorit from the menu when needed.
+  xdg.dataFile."applications/tresorit-fhs.desktop".source = tresorit-desktop-entry;
 }

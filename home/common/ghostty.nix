@@ -41,7 +41,9 @@ in
       window-padding-balance = true;
       window-padding-color = "extend";
 
-      gtk-titlebar = true;
+      # The pocket's Ghostty is a bare full-screen pane under Kiri: no GTK
+      # header bar on top of it.
+      gtk-titlebar = hostName != "pocket";
 
       keybind = "alt+enter=unbind";
     };

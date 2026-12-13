@@ -23,6 +23,7 @@
     ./neovim
     ./starship
     ./stylix.nix
+    ./syncthing.nix
     ./zellij.nix
     ./zoxide.nix
     ./zsh.nix
