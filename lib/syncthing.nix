@@ -15,7 +15,7 @@ let
   external = {
     loge = {
       tailnetName = "loge";
-      id = null;
+      id = "KTT7GRO-Q6VVTC6-FQNDGVW-C2HO2HK-ZARB7I6-LPCEHFH-ZPOHH3D-7Z2COQR";
     };
   };
 
