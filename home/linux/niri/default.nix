@@ -74,14 +74,14 @@ let
 
   journalNvim = pkgs.writeShellScript "quickshell-journal" ''
     chalet_dir="$HOME/chalet"
-    journal_dir="$chalet_dir/journal"
+    journal_dir="$chalet_dir/journals/daily"
     mkdir -p "$journal_dir"
     cd "$chalet_dir"
     export COLORTERM=truecolor
     export TERM=xterm-256color
     # Keep a shell parent: QMLTermWidget does not emit finished on CrashExit.
     ${lib.getExe config.programs.neovim.finalPackage} \
-      -c 'lua vim.api.nvim_create_user_command("JournalToday", function() vim.cmd("keepalt hide edit " .. vim.fn.fnameescape(vim.fn.expand("~/chalet/journal/") .. os.date("%Y-%m-%d") .. ".mg")) end, {})' \
+      -c 'lua vim.api.nvim_create_user_command("JournalToday", function() vim.cmd("keepalt hide edit " .. vim.fn.fnameescape(vim.fn.expand("~/chalet/journals/daily/") .. os.date("%Y-%m-%d") .. ".mg")) end, {})' \
       "$journal_dir/$(${pkgs.coreutils}/bin/date +%F).mg"
     exit 0
   '';
