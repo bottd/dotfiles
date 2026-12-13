@@ -1,43 +1,25 @@
-# One Syncthing mesh over the tailnet, shared by home/common/syncthing.nix and
-# by loge (via this flake's `syncthing` output), so every device ID is written
-# once.
+# Chalet syncs hub-and-spoke through loge over the tailnet: each workstation
+# (`syncthing.enable` in hosts/default.nix) knows only loge, and loge accepts
+# any device that connects from the tailnet (loge's services/syncthing.nix).
+# The tailnet is the trust boundary, so loge's is the one device ID written
+# down. It is a public key, so a clone of this repo gains nothing from it.
 #
-# Tailnet only: no global discovery, relays or NAT traversal, and each peer is
-# dialed at its MagicDNS name, which resolves nowhere else. Device IDs are
-# public keys, so a clone of this repo cannot join without one of our private
-# keys (which never leave each machine).
-{ lib, inventory }:
+# Tailnet only: no global discovery, relays or NAT traversal, and loge is
+# dialed at its MagicDNS name, which resolves nowhere else.
 let
   port = toString 22000;
-
-  # Peers whose config lives outside this flake. loge is always on, so the
-  # workstations sync through it without ever being online together.
-  external = {
-    loge = {
-      tailnetName = "loge";
-      id = "KTT7GRO-Q6VVTC6-FQNDGVW-C2HO2HK-ZARB7I6-LPCEHFH-ZPOHH3D-7Z2COQR";
-    };
-  };
-
-  members =
-    lib.mapAttrs (_: host: { inherit (host.syncthing) tailnetName id; }) (
-      lib.filterAttrs (_: host: host.syncthing.enable) inventory
-    )
-    // external;
 in
 {
   inherit port;
 
-  # Every member except `self` whose ID is known, as Syncthing devices.
-  peersOf =
-    self:
-    lib.mapAttrs (_: member: {
-      inherit (member) id;
-      addresses = [
-        "tcp://${member.tailnetName}:${port}"
-        "quic://${member.tailnetName}:${port}"
-      ];
-    }) (lib.filterAttrs (name: member: name != self && member.id != null) members);
+  hub = {
+    name = "loge";
+    id = "KTT7GRO-Q6VVTC6-FQNDGVW-C2HO2HK-ZARB7I6-LPCEHFH-ZPOHH3D-7Z2COQR";
+    addresses = [
+      "tcp://loge:${port}"
+      "quic://loge:${port}"
+    ];
+  };
 
   options = {
     globalAnnounceEnabled = false;

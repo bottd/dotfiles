@@ -92,24 +92,11 @@ let
                       default = false;
                     };
                   };
-                  # Syncthing peer over the tailnet (home/common/syncthing.nix).
-                  # Device IDs are public keys, so they are safe in a public
-                  # repo; addresses are MagicDNS names that resolve only on the
-                  # tailnet.
-                  syncthing = {
-                    enable = mkOption {
-                      type = types.bool;
-                      default = false;
-                    };
-                    tailnetName = mkOption {
-                      type = types.nonEmptyStr;
-                      default = name;
-                    };
-                    # null until the host has run Syncthing once; peers skip it.
-                    id = mkOption {
-                      type = types.nullOr (types.strMatching "[A-Z0-9]{7}(-[A-Z0-9]{7}){7}");
-                      default = null;
-                    };
+                  # Sync chalet through loge over the tailnet
+                  # (home/common/syncthing.nix, lib/syncthing.nix).
+                  syncthing.enable = mkOption {
+                    type = types.bool;
+                    default = false;
                   };
                   nix = {
                     maxJobs = mkOption {

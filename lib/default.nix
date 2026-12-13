@@ -17,7 +17,7 @@ let
   );
 
   mkSpecialArgs = host: {
-    inherit inputs host inventory;
+    inherit inputs host;
     inherit (host)
       username
       system

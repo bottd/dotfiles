@@ -15,10 +15,7 @@
       desktopEnvironment = "plasma";
       gaming = true;
     };
-    syncthing = {
-      enable = true;
-      id = "B62A4OR-PD6TJYE-GAR45AJ-KHWWT3K-JRCBYRU-Z7I3R2H-7SVOEJJ-5FG4PQW";
-    };
+    syncthing.enable = true;
     stateVersion = {
       system = "25.05";
       home = "26.05";
@@ -70,10 +67,7 @@
       desktopEnvironment = "macos";
       gaming = true;
     };
-    syncthing = {
-      enable = true;
-      tailnetName = "macbook-pro";
-    };
+    syncthing.enable = true;
     stateVersion = {
       system = 6;
       home = "26.05";

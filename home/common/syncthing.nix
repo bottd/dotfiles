@@ -1,13 +1,9 @@
-{
-  host,
-  inventory,
-  lib,
-  ...
-}:
-# This host's end of the tailnet Syncthing mesh described in lib/syncthing.nix.
+{ host, lib, ... }:
+# This workstation's spoke of the chalet mesh in lib/syncthing.nix: it syncs
+# with loge only, which is always on.
 let
-  mesh = import ../../lib/syncthing.nix { inherit lib inventory; };
-  peers = mesh.peersOf host.hostName;
+  mesh = import ../../lib/syncthing.nix;
+  inherit (mesh) hub;
 in
 lib.mkIf host.syncthing.enable {
   services.syncthing = {
@@ -16,10 +12,10 @@ lib.mkIf host.syncthing.enable {
     overrideFolders = true;
     settings = {
       inherit (mesh) options;
-      devices = peers;
+      devices.${hub.name} = { inherit (hub) id addresses; };
       folders.chalet = mesh.folders.chalet // {
         path = "~/chalet";
-        devices = builtins.attrNames peers;
+        devices = [ hub.name ];
       };
     };
   };
