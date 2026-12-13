@@ -3,7 +3,7 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     stylix = {
-      url = "github:nix-community/stylix"; # no release-26.11 branch yet; master targets 26.11
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs-unstable = {
@@ -37,9 +37,12 @@
       url = "github:different-name/steam-config-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixos-hardware.url = "github:NixOS/nixos-hardware/master";
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-tresorit = {
-      url = "github:p15r/nix-tresorit"; # no release-26.11 branch yet
+      url = "github:p15r/nix-tresorit/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     glide = {
@@ -56,7 +59,10 @@
       url = "github:hraban/mac-app-util";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    claude-code.url = "github:sadjow/claude-code-nix";
+    claude-code = {
+      url = "github:sadjow/claude-code-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     opencode.url = "github:anomalyco/opencode/v2.0.29";
     impeccable = {
       url = "github:pbakaus/impeccable";

@@ -25,7 +25,7 @@ in
         "discord-ramp"
         "darwin-sign-apps"
       ]
-      ++ lib.optionals pkgs.stdenv.isDarwin [
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
         "brightness"
         "games"
         "network"

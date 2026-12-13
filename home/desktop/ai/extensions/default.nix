@@ -17,7 +17,7 @@
 
   # The stub `rex skill setup` writes; the guide itself comes from the CLI.
   # OpenCode also loads skills from ~/.claude/skills. Rex only ships for macOS.
-  home.file.".claude/skills/rex/SKILL.md" = lib.mkIf pkgs.stdenv.isDarwin {
+  home.file.".claude/skills/rex/SKILL.md" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     source = ./rex/SKILL.md;
   };
 }

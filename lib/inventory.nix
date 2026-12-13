@@ -72,7 +72,6 @@ let
                       type = types.nullOr (
                         types.enum [
                           "niri"
-                          "mango"
                           "plasma"
                           "macos"
                         ]
@@ -90,10 +89,6 @@ let
                     gaming = mkOption {
                       type = types.bool;
                       default = false;
-                    };
-                    tresorit = mkOption {
-                      type = types.bool;
-                      default = config.features.desktopApps;
                     };
                   };
                   # Sync chalet through loge over the tailnet

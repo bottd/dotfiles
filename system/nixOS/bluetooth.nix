@@ -1,8 +1,8 @@
-{ features, ... }:
+{ features, lib, ... }:
 {
   hardware.bluetooth.enable = true;
 
-  # Bluetooth tray applet + manager (KDE's Bluedevil is gone with Plasma).
-  # GUI hosts only — headless hosts have no session to show the applet.
-  services.blueman.enable = features.desktopApps;
+  # Bluetooth tray applet + manager. GUI hosts only — headless hosts have no
+  # session to show the applet. Plasma brings its own (system/nixOS/plasma.nix).
+  services.blueman.enable = lib.mkDefault features.desktopApps;
 }

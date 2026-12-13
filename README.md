@@ -9,7 +9,7 @@ My personal nix flake.
 Config for remote Linux machines, home-manager only
 
 ```sh
-nix run github:nix-community/home-manager/release-26.05 -- switch --flake .#sh
+nix run github:nix-community/home-manager/release-26.11 -- switch --flake .#sh
 ```
 
 ### NixOS (Linux)
@@ -45,9 +45,9 @@ darwin-rebuild switch --flake .#macbook
 
 ### Tresorit
 
-Uses [nix-tresorit](https://github.com/p15r/nix-tresorit) for the FHS launcher,
-desktop entry, and autostart. Run the installation script once to install the
-upstream client:
+Uses [nix-tresorit](https://github.com/p15r/nix-tresorit) for the FHS launcher
+and desktop entry (not autostarted; not on the pocket). Run the installation
+script once to install the upstream client:
 
 ```bash
 nix run ~/dotfiles#tresorit-install

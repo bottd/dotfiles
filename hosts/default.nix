@@ -45,10 +45,7 @@
     system = "x86_64-linux";
     format = "nixos";
     username = "drakeb";
-    features = {
-      desktopEnvironment = "plasma";
-      tresorit = false;
-    };
+    features.desktopEnvironment = "plasma";
     syncthing.enable = true;
     # 8.8" panel held close: the terminal (and the Dither Press sizes derived
     # from it) runs large.

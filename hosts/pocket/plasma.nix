@@ -95,6 +95,27 @@
       confirmLogout[$i]=false
     '';
 
+    # The lit panel is the biggest battery draw (~7 W idle vs ~4.3 W off):
+    # dim after a minute on battery, off after two. Sleep is "Standby, then
+    # hibernate" (SleepMode 3), so a long sleep hibernates after
+    # HibernateDelaySec (./optimizations.nix).
+    powerdevilrc = ''
+      [Battery][Display]
+      DimDisplayWhenIdle[$i]=true
+      DimDisplayIdleTimeoutSec[$i]=60
+      TurnOffDisplayWhenIdle[$i]=true
+      TurnOffDisplayIdleTimeoutSec[$i]=120
+
+      [AC][SuspendAndShutdown]
+      SleepMode[$i]=3
+
+      [Battery][SuspendAndShutdown]
+      SleepMode[$i]=3
+
+      [LowBattery][SuspendAndShutdown]
+      SleepMode[$i]=3
+    '';
+
     # No file indexing.
     baloofilerc = ''
       [Basic Settings]

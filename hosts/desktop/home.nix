@@ -4,6 +4,7 @@
 {
   imports = [
     ../../home/desktop/emacs.nix
+    ../../home/linux/tresorit.nix
     ./obs.nix
   ];
 

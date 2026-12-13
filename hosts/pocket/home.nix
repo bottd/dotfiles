@@ -22,12 +22,9 @@ in
     // autostart "pocket-notifications" (lib.getExe pkgs.mako)
     # KWin can't read these from home/linux/niri/host/pocket.nix.
     // autostart "pocket-display" "kscreen-doctor output.eDP-1.mode.1600x2560@60 output.eDP-1.scale.1.5"
-    # The niri shell's Quickshell: the bar (tray, network, battery, clock;
-    # no workspaces or window title under Plasma), the key overlay and the
-    # level popups.
-    # quickshell-shell (home/linux/niri/default.nix) sets the QML import path
-    # the overlay's terminal needs; bare `qs` fails to load the config.
-    // autostart "pocket-quickshell" "quickshell-shell";
+    # The niri shell's Quickshell: the bar (no workspaces or window title
+    # under Plasma), the key overlay and the level popups.
+    // autostart "pocket-quickshell" "qs";
 
   # keyd turns a Super tap into F13, which Plasma reads as Tools; that opens
   # the overlay, as XF86Tools does under niri. kiri-setup frees Tools from

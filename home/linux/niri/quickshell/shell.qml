@@ -23,18 +23,10 @@ ShellRoot {
     property var windowTitles: ({})
     property int focusedWindowId: -1
     property string windowTitle: ""
-    // mango-session exports this; niri-session sets "niri".
-    readonly property bool onMango: Quickshell.env("XDG_CURRENT_DESKTOP") === "mango"
     // Under Plasma (the pocket) there's no niri to ask about workspaces or
     // window titles: the bar there carries only the tray and the status reads.
     readonly property bool onKde: Quickshell.env("XDG_CURRENT_DESKTOP") === "KDE"
-    readonly property var barScreens: Quickshell.screens
-    // mango's focused monitor, from `mmsg -w -o`. Sloppy focus makes it the
-    // monitor under the cursor, so sheets open where you're pointing.
-    property string mangoOutput: ""
     readonly property string focusedOutput: {
-        if (root.onMango)
-            return root.mangoOutput;
         const focused = root.workspaces.find(workspace => workspace.is_focused);
         return focused ? focused.output : "";
     }
@@ -101,13 +93,19 @@ ShellRoot {
     // The bar's status reads. Brightness is never read under Plasma, which
     // leaves backlightAvailable false and drops the bar's backlight module
     // and the overlay's Brightness entry: the pocket's brightness keys go to
-    // Plasma and its own OSD.
+    // Plasma and its own OSD. The connection reads spawn several nmcli and
+    // tailscale processes, so on the pocket (battery) they poll slowly and
+    // catch up whenever the overlay opens.
     Timer {
-        interval: 5000
+        interval: root.onKde ? 60000 : 5000
         running: true
         repeat: true
-        triggeredOnStart: true
         onTriggered: root.refreshConnections()
+    }
+
+    onDrawerOpenChanged: {
+        if (root.drawerOpen)
+            root.refreshConnections();
     }
 
     Timer {
@@ -344,34 +342,11 @@ ShellRoot {
         id: niriEventProcess
 
         command: ["niri", "msg", "-j", "event-stream"]
-        running: !root.onMango && !root.onKde
+        running: !root.onKde
         stdout: SplitParser {
             onRead: line => root.handleNiriEvent(line)
         }
         onExited: niriEventRestartTimer.restart()
-    }
-
-    // Lines look like "DP-1 selmon 1"; every output reports on each change.
-    Process {
-        id: mangoOutputProcess
-
-        command: ["mmsg", "-w", "-o"]
-        running: root.onMango
-        stdout: SplitParser {
-            onRead: line => {
-                const [output, key, value] = line.trim().split(" ");
-                if (key === "selmon" && value === "1")
-                    root.mangoOutput = output;
-            }
-        }
-        onExited: mangoOutputRestartTimer.restart()
-    }
-
-    Timer {
-        id: mangoOutputRestartTimer
-
-        interval: 2000
-        onTriggered: mangoOutputProcess.running = root.onMango
     }
 
     Timer {
@@ -607,7 +582,7 @@ ShellRoot {
     }
 
     Variants {
-        model: root.barScreens
+        model: Quickshell.screens
 
         PanelWindow {
             required property var modelData
@@ -623,7 +598,7 @@ ShellRoot {
     }
 
     Variants {
-        model: root.barScreens
+        model: Quickshell.screens
 
         PanelWindow {
             id: bar

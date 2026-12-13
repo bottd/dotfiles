@@ -25,7 +25,7 @@
   ++ lib.optionals features.gaming [
     ./gaming.nix
   ]
-  # Every Linux desktop (niri or mango) imports the niri module: it carries
+  # Every Linux desktop (niri or Plasma) imports the niri module: it carries
   # keyd, the polkit agent, the swaylock PAM service, and the home-manager
   # options the shell config uses. greetd drops straight into the session; sddm
   # gives a themed password prompt (and, on pocket, is the only greeter that
@@ -34,6 +34,5 @@
     ./niri
     (if autologin then ./greetd.nix else ./sddm.nix)
   ]
-  ++ lib.optional (features.desktopEnvironment == "mango") ./mango.nix
   ++ lib.optional (features.desktopEnvironment == "plasma") ./plasma.nix;
 }

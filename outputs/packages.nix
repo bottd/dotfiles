@@ -12,7 +12,7 @@
       };
       inherit (import ../scripts { inherit pkgs; }) rebuild;
     }
-    // lib.optionalAttrs pkgs.stdenv.isLinux (
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
       {
         shurectl = pkgs.callPackage ../hosts/desktop/shurectl.nix { };
         icy-draw = pkgs.callPackage ../hosts/desktop/icy-draw { };

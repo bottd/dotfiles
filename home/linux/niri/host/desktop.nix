@@ -12,7 +12,7 @@ in
   programs.niri.settings = {
     outputs = {
       # Pinned to 144: the preferred mode is the 170 Hz overclock, and both
-      # 170 and 165 tear in every app (same pin as home/linux/mango.nix).
+      # 170 and 165 tear in every app.
       "DP-1" = {
         mode = {
           width = 2560;

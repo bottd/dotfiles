@@ -41,7 +41,7 @@
       };
     }
     // lib.optionalAttrs (features.desktopEnvironment != null) {
-      copy_command = if pkgs.stdenv.isLinux then "wl-copy" else "pbcopy";
+      copy_command = if pkgs.stdenv.hostPlatform.isLinux then "wl-copy" else "pbcopy";
     };
   };
 }

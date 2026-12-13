@@ -9,7 +9,7 @@
     {
       description = "Drake Bott";
     }
-    (lib.mkIf pkgs.stdenv.isLinux {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       isNormalUser = true;
       extraGroups = [
         "networkmanager"

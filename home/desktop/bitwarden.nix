@@ -40,18 +40,20 @@ in
   };
 
   # sessionVariables only reach shells
-  launchd.agents.bitwarden-ssh-auth-sock = lib.mkIf (features.desktopApps && pkgs.stdenv.isDarwin) {
-    enable = true;
-    config = {
-      ProgramArguments = [
-        "/bin/launchctl"
-        "setenv"
-        "SSH_AUTH_SOCK"
-        sshAuthSock
-      ];
-      RunAtLoad = true;
-    };
-  };
+  launchd.agents.bitwarden-ssh-auth-sock =
+    lib.mkIf (features.desktopApps && pkgs.stdenv.hostPlatform.isDarwin)
+      {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            "/bin/launchctl"
+            "setenv"
+            "SSH_AUTH_SOCK"
+            sshAuthSock
+          ];
+          RunAtLoad = true;
+        };
+      };
 
   xdg.configFile."rbw/config.json".text = builtins.toJSON {
     email = "me@drake.dev";

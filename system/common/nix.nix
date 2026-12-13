@@ -35,7 +35,7 @@
       automatic = true;
       options = "--delete-older-than 30d";
     }
-    // lib.optionalAttrs pkgs.stdenv.isLinux {
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       # `dates` is the NixOS option; nix-darwin uses `interval` (default weekly)
       dates = "weekly";
     };

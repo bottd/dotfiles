@@ -9,11 +9,11 @@ let
           temurin-bin-21
           temurin-bin-17
         ]
-        ++ lib.optional stdenv.isLinux temurin-bin-8;
+        ++ lib.optional stdenv.hostPlatform.isLinux temurin-bin-8;
     }).overrideAttrs
       (
         old:
-        lib.optionalAttrs pkgs.stdenv.isDarwin {
+        lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           dontWrapQtApps = true;
           buildCommand = old.buildCommand + ''
             exe=$out/Applications/PrismLauncher.app/Contents/MacOS/prismlauncher

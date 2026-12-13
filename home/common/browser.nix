@@ -3,7 +3,7 @@
     BROWSER = "glide";
   };
 
-  xdg.mimeApps = lib.mkIf pkgs.stdenv.isLinux {
+  xdg.mimeApps = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     defaultApplications = lib.genAttrs [
       "text/html"
       "application/xhtml+xml"
@@ -21,7 +21,7 @@
     ] (_: "glide.desktop");
   };
 
-  home.activation.defaultBrowser = lib.mkIf pkgs.stdenv.isDarwin (
+  home.activation.defaultBrowser = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
     lib.hm.dag.entryAfter [ "trampolineApps" ] ''
       ${pkgs.duti}/bin/duti -s app.glide-browser.glide http
       ${pkgs.duti}/bin/duti -s app.glide-browser.glide public.html all

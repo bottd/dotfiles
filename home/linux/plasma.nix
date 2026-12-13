@@ -7,8 +7,9 @@ let
   portraitWallpaper = ../../assets/wallpapers/autumn-river-portrait.png;
 
   # The niri program binds that make sense under Plasma, as KDE command
-  # shortcuts. niri2kiri's own spawn import is off: the rest call Quickshell
-  # or swaylock, which don't run here.
+  # shortcuts. niri2kiri's own spawn import is off: the rest call swaylock,
+  # which doesn't run here, or Quickshell, which only the pocket runs under
+  # Plasma (hosts/pocket/home.nix binds its overlay itself).
   bind = name: exec: key: {
     "applications/kiri-bind-${name}.desktop".text = ''
       [Desktop Entry]

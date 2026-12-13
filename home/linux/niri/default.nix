@@ -50,13 +50,23 @@ let
         } > $out/tlds.js
       '';
 
-  # The one way to start the shell: KeyOverlay.qml imports QMLTermWidget, and
-  # without this path the whole config fails to load. The systemd unit runs
-  # it, and so does the pocket's Plasma autostart (hosts/pocket/home.nix).
-  quickshellShell = pkgs.writeShellScriptBin "quickshell-shell" ''
-    export QML_IMPORT_PATH=${qmltermwidget}/${pkgs.qt6.qtbase.qtQmlPrefix}''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}
-    exec ${lib.getExe pkgs.quickshell} -c default "$@"
-  '';
+  # KeyOverlay.qml imports QMLTermWidget, and without it on the import path
+  # the whole config fails to load. Wrapping the package (both `qs` and
+  # `quickshell`) means every launcher finds it: the systemd unit, the
+  # pocket's Plasma autostart, or a shell.
+  quickshell = pkgs.symlinkJoin {
+    name = "quickshell-with-qmltermwidget";
+    paths = [ pkgs.quickshell ];
+    # Binary, not bash: every `qs ipc call` keybind goes through it.
+    nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
+    postBuild = ''
+      for bin in qs quickshell; do
+        wrapProgram $out/bin/$bin \
+          --prefix QML_IMPORT_PATH : ${qmltermwidget}/${pkgs.qt6.qtbase.qtQmlPrefix}
+      done
+    '';
+    meta.mainProgram = "quickshell";
+  };
 
   # Media keys change the level, then ask the shell to show it.
   showLevel = kind: "qs ipc call levels ${kind}";
@@ -111,8 +121,7 @@ in
     with pkgs;
     [
       playerctl
-      quickshell
-      quickshellShell
+      quickshell # the wrapped one above: let bindings shadow `with pkgs`
       xdg-terminal-exec # Terminal=true desktop entries use the configured terminal
     ]
     ++ lib.optionals features.desktopApps [
@@ -274,7 +283,7 @@ in
       X-Restart-Triggers = [ "${quickshellModules}" ];
     };
     Service = {
-      ExecStart = lib.getExe quickshellShell;
+      ExecStart = lib.getExe quickshell;
       Restart = "on-failure";
       RestartSec = 2;
       TimeoutStopSec = 5;

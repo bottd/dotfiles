@@ -39,7 +39,8 @@ in
       };
 
       shellAliases = {
-        claudepb = if pkgs.stdenv.isDarwin then ''claude "$(pbpaste)"'' else ''claude "$(wl-paste)"'';
+        claudepb =
+          if pkgs.stdenv.hostPlatform.isDarwin then ''claude "$(pbpaste)"'' else ''claude "$(wl-paste)"'';
       };
     };
 
