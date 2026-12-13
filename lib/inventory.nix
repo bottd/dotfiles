@@ -91,6 +91,10 @@ let
                       type = types.bool;
                       default = false;
                     };
+                    tresorit = mkOption {
+                      type = types.bool;
+                      default = config.features.desktopApps;
+                    };
                   };
                   # Sync chalet through loge over the tailnet
                   # (home/common/syncthing.nix, lib/syncthing.nix).

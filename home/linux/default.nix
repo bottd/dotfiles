@@ -9,8 +9,8 @@
     ./mpv
     ./spicetify.nix
     ./tailscale.nix
-    ./tresorit.nix
   ]
+  ++ lib.optional features.tresorit ./tresorit.nix
   ++ lib.optionals features.gaming [
     ./games
   ]
