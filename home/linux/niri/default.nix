@@ -50,6 +50,14 @@ let
         } > $out/tlds.js
       '';
 
+  # The one way to start the shell: KeyOverlay.qml imports QMLTermWidget, and
+  # without this path the whole config fails to load. The systemd unit runs
+  # it, and so does the pocket's Plasma autostart (hosts/pocket/home.nix).
+  quickshellShell = pkgs.writeShellScriptBin "quickshell-shell" ''
+    export QML_IMPORT_PATH=${qmltermwidget}/${pkgs.qt6.qtbase.qtQmlPrefix}''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}
+    exec ${lib.getExe pkgs.quickshell} -c default "$@"
+  '';
+
   # Media keys change the level, then ask the shell to show it.
   showLevel = kind: "qs ipc call levels ${kind}";
 
@@ -104,6 +112,7 @@ in
     [
       playerctl
       quickshell
+      quickshellShell
       xdg-terminal-exec # Terminal=true desktop entries use the configured terminal
     ]
     ++ lib.optionals features.desktopApps [
@@ -265,8 +274,7 @@ in
       X-Restart-Triggers = [ "${quickshellModules}" ];
     };
     Service = {
-      ExecStart = "${pkgs.quickshell}/bin/quickshell -c default";
-      Environment = [ "QML_IMPORT_PATH=${qmltermwidget}/${pkgs.qt6.qtbase.qtQmlPrefix}" ];
+      ExecStart = lib.getExe quickshellShell;
       Restart = "on-failure";
       RestartSec = 2;
       TimeoutStopSec = 5;

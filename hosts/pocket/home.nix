@@ -25,7 +25,9 @@ in
     # The niri shell's Quickshell: the bar (tray, network, battery, clock;
     # no workspaces or window title under Plasma), the key overlay and the
     # level popups.
-    // autostart "pocket-quickshell" "qs";
+    # quickshell-shell (home/linux/niri/default.nix) sets the QML import path
+    # the overlay's terminal needs; bare `qs` fails to load the config.
+    // autostart "pocket-quickshell" "quickshell-shell";
 
   # keyd turns a Super tap into F13, which Plasma reads as Tools; that opens
   # the overlay, as XF86Tools does under niri. kiri-setup frees Tools from
