@@ -25,10 +25,10 @@ ShellRoot {
     property string windowTitle: ""
     // mango-session exports this; niri-session sets "niri".
     readonly property bool onMango: Quickshell.env("XDG_CURRENT_DESKTOP") === "mango"
-    // Under Plasma (the pocket) the shell is only the overlay and the level
-    // popups: no bar, and no niri to ask about workspaces.
+    // Under Plasma (the pocket) there's no niri to ask about workspaces or
+    // window titles: the bar there carries only the tray and the status reads.
     readonly property bool onKde: Quickshell.env("XDG_CURRENT_DESKTOP") === "KDE"
-    readonly property var barScreens: root.onKde ? [] : Quickshell.screens
+    readonly property var barScreens: Quickshell.screens
     // mango's focused monitor, from `mmsg -w -o`. Sloppy focus makes it the
     // monitor under the cursor, so sheets open where you're pointing.
     property string mangoOutput: ""
@@ -98,15 +98,15 @@ ShellRoot {
         precision: SystemClock.Minutes
     }
 
-    // The bar's status reads. Under Plasma there is no bar, so nothing polls:
-    // the connection reads run once at startup and again each time the
-    // overlay opens. Brightness is never read there, which leaves
-    // backlightAvailable false and drops the overlay's Brightness entry:
-    // the pocket's brightness keys go to Plasma and its own OSD.
+    // The bar's status reads. Brightness is never read under Plasma, which
+    // leaves backlightAvailable false and drops the bar's backlight module
+    // and the overlay's Brightness entry: the pocket's brightness keys go to
+    // Plasma and its own OSD.
     Timer {
         interval: 5000
-        running: !root.onKde
+        running: true
         repeat: true
+        triggeredOnStart: true
         onTriggered: root.refreshConnections()
     }
 
@@ -116,16 +116,6 @@ ShellRoot {
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refreshBrightness()
-    }
-
-    Component.onCompleted: {
-        if (root.onKde)
-            root.refreshConnections();
-    }
-
-    onDrawerOpenChanged: {
-        if (root.drawerOpen && root.onKde)
-            root.refreshConnections();
     }
 
     function refreshConnections() {
@@ -684,6 +674,7 @@ ShellRoot {
                     spacing: Math.round(shellTheme.fontSize * 0.67) // 8
 
                     Modules.WorkspaceList {
+                        visible: !root.onKde
                         workspaces: root.workspaces
                         screenName: bar.screen.name
                         theme: shellTheme
@@ -691,6 +682,7 @@ ShellRoot {
                     }
 
                     Rectangle {
+                        visible: !root.onKde
                         Layout.fillHeight: true
                         Layout.topMargin: shellTheme.ruleWidth * 3
                         Layout.bottomMargin: shellTheme.ruleWidth * 2
