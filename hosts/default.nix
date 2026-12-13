@@ -15,7 +15,10 @@
       desktopEnvironment = "plasma";
       gaming = true;
     };
-    syncthing.enable = true;
+    syncthing = {
+      enable = true;
+      id = "B62A4OR-PD6TJYE-GAR45AJ-KHWWT3K-JRCBYRU-Z7I3R2H-7SVOEJJ-5FG4PQW";
+    };
     stateVersion = {
       system = "25.05";
       home = "26.05";
