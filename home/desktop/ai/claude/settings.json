@@ -18,7 +18,7 @@
       "Bash(git cherry-pick:*)"
     ]
   },
-  "model": "opus",
+  "model": "fable",
   "enabledPlugins": {
     "humanizer@humanizer": true
   },

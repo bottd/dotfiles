@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 # Plasma + Kiri (system/nixOS/plasma.nix). kiri-setup (scripts/kiri-setup.janet)
 # starts Kiri mode on the first login and imports the niri binds and theme on
 # every login, and sets the wallpaper; Meta+Ctrl+Shift+K still flips to plain Plasma and back.
@@ -25,7 +25,10 @@ let
 in
 {
   xdg.dataFile =
-    bind "terminal" "ghostty" "Meta+Return" // bind "lock" "loginctl lock-session" "Meta+Alt+L";
+    bind "terminal" "ghostty" "Meta+Return"
+    // bind "lock" "loginctl lock-session" "Meta+Alt+L"
+    # The journal quick terminal (./journal.nix).
+    // bind "journal" (lib.concatStringsSep " " config.lib.journal.toggle) "Meta+J";
 
   # Plasma's kde-gtk-config rewrites ~/.gtkrc-2.0 in place, turning stylix's
   # symlink into a plain file that then blocks home-manager activation.

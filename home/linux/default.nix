@@ -13,7 +13,10 @@
   ++ lib.optionals features.gaming [
     ./games
   ]
-  ++ lib.optional (features.desktopEnvironment != null) ./niri
+  ++ lib.optionals (features.desktopEnvironment != null) [
+    ./journal.nix
+    ./niri
+  ]
   ++ lib.optional (features.desktopEnvironment == "plasma") ./plasma.nix;
 
   # Not behind desktopApps: every host sets default applications (the browser

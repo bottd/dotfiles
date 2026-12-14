@@ -90,17 +90,12 @@ let
       engine: engine.Name == engines.Default
     ) (throw "glide: default search engine ${engines.Default} is not in SearchEngines.Add") engines.Add;
 
+  # The journal session (../journal.nix), in the terminal QMLTermWidget emulates.
   journalNvim = pkgs.writeShellScript "quickshell-journal" ''
-    chalet_dir="$HOME/chalet"
-    day="$(${pkgs.coreutils}/bin/date +%Y/%m/%d)"
-    mkdir -p "$chalet_dir/journals/''${day%/*}"
-    cd "$chalet_dir"
     export COLORTERM=truecolor
     export TERM=xterm-256color
     # Keep a shell parent: QMLTermWidget does not emit finished on CrashExit.
-    ${lib.getExe config.programs.neovim.finalPackage} \
-      -c 'lua vim.api.nvim_create_user_command("JournalToday", function() local path = vim.fn.expand("~/chalet/journals/") .. os.date("%Y/%m/%d") .. ".mg"; vim.fn.mkdir(vim.fn.fnamemodify(path, ":h"), "p"); vim.cmd("keepalt hide edit " .. vim.fn.fnameescape(path)) end, {})' \
-      "$chalet_dir/journals/$day.mg"
+    ${config.lib.journal.nvim}
     exit 0
   '';
 
@@ -436,13 +431,23 @@ in
             repeat = false;
             action = spawn "qs" "ipc" "call" "key-overlay" "toggle";
           };
+          # The journal quick terminal (../journal.nix). A game that inhibits
+          # compositor shortcuts must not swallow the key that puts it away.
+          "Mod+J" = {
+            repeat = false;
+            allow-inhibiting = false;
+            action.spawn = config.lib.journal.toggle;
+          };
           "Mod+Q".action = close-window;
           "Mod+Alt+L".action = spawn "swaylock";
 
           # Focus (vim keys)
           "Mod+H".action = focus-column-left;
           "Mod+L".action = focus-column-right;
-          "Mod+J".action = focus-window-down;
+          # Mod+J is the journal, so focus-down sits a Ctrl further out; Ctrl+K
+          # goes the other way from the same chord.
+          "Mod+Ctrl+J".action = focus-window-down;
+          "Mod+Ctrl+K".action = focus-window-up;
           "Mod+K".action = focus-window-up;
 
           # Move
