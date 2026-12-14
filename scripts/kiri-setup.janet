@@ -4,7 +4,8 @@
 # its mode in kwinrc ([Plugins] kiriEnabled): with no mode chosen yet this
 # starts Kiri mode, and after that the Meta+Ctrl+Shift+K choice sticks. The
 # niri config's binds and theme are imported again on each login, so a
-# light/dark switch reaches Kiri too.
+# light/dark switch reaches Kiri too, and the keys of plasma.nix's command
+# shortcuts are written back.
 
 (defn ini-value
   "The value of key in [group] of a KConfig file's text, or nil."
@@ -24,8 +25,10 @@
 (defn mode-chosen? [kwinrc]
   (not (nil? (ini-value kwinrc "Plugins" "kiriEnabled"))))
 
+# As in rebuild.janet: an empty variable counts as unset.
 (defn xdg-home [variable fallback]
-  (or (os/getenv variable) (string (os/getenv "HOME") "/" fallback)))
+  (def value (os/getenv variable ""))
+  (if (empty? value) (string (os/getenv "HOME") "/" fallback) value))
 
 (defn slurp-or-empty [path]
   (try (string (slurp path)) ([_] "")))
@@ -74,7 +77,7 @@
   (run-plasma-script (wallpaper-script landscape (or portrait landscape))))
 
 (defn set-launch-key
-  "Sets the key of a command shortcut .desktop file; kglobalaccel reads it at login."
+  "Sets a .desktop service's launch key; kglobalaccel reads it at login."
   [service key]
   (sh/exec "kwriteconfig6" "--file" "kglobalshortcutsrc"
            "--group" "services" "--group" service
@@ -88,12 +91,11 @@
   (when (and niri-config (os/stat niri-config))
     (sh/exec "niri2kiri" niri-config "--apply" "--no-spawn"))
   # System Settings' default Meta+I would clash with the niri bind
-  # (previous desktop). kglobalaccel reads this at login.
+  # (previous desktop).
   (set-launch-key "systemsettings.desktop" "none")
   # X-KDE-Shortcuts is only a default: a key that was taken when kglobalaccel
-  # first saw the file (Meta+J, while Kiri still had it for focus-down) is
-  # dropped and stays dropped. Writing the key itself makes the file win, from
-  # the next login on.
+  # first saw the file is dropped and stays dropped. Writing the key itself
+  # makes the file win, from the next login on.
   (each [name key] (command-binds (string (xdg-home "XDG_DATA_HOME" ".local/share") "/applications"))
     (set-launch-key name key))
   (when landscape (set-wallpaper landscape portrait)))

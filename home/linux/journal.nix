@@ -61,9 +61,8 @@ let
       end,
     })
 
-    vim.fn.mkdir(root, "p")
-    vim.cmd.cd(vim.fn.fnameescape(chalet))
     open_today()
+    vim.cmd.cd(vim.fn.fnameescape(chalet))
   '';
 
   nvim = pkgs.writeShellScript "journal-nvim" ''

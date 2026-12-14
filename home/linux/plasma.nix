@@ -1,7 +1,8 @@
 { config, lib, ... }:
 # Plasma + Kiri (system/nixOS/plasma.nix). kiri-setup (scripts/kiri-setup.janet)
 # starts Kiri mode on the first login and imports the niri binds and theme on
-# every login, and sets the wallpaper; Meta+Ctrl+Shift+K still flips to plain Plasma and back.
+# every login, pins the keys of the command shortcuts below, and sets the
+# wallpaper; Meta+Ctrl+Shift+K still flips to plain Plasma and back.
 let
   wallpaper = ../../assets/wallpapers/autumn-river.png;
   portraitWallpaper = ../../assets/wallpapers/autumn-river-portrait.png;
@@ -14,7 +15,7 @@ let
     "applications/kiri-bind-${name}.desktop".text = ''
       [Desktop Entry]
       Type=Application
-      Name=${exec}
+      Name=kiri-bind ${name}
       Exec=${exec}
       NoDisplay=true
       StartupNotify=false
