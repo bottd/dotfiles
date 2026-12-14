@@ -6,15 +6,18 @@
 }:
 # The daily note on Mod+J: Neovim in a Ghostty quick terminal, a layer-shell
 # surface on the overlay layer, so it sits above a fullscreen game and neither
-# niri nor Kiri tiles it. A dedicated Ghostty instance holds it from login on,
-# so the key only shows or hides a surface that is already running.
+# niri nor Kiri tiles it. A dedicated Ghostty instance waits from login on.
+# The first press (and the first after a `:q`) starts Neovim; from then on the
+# key only shows or hides a surface that is already running.
 let
   busName = "bot.drake.journal";
 
-  # Shared with the Quickshell journal sheet (./niri), which runs the same
-  # Neovim session inside its own terminal widget.
+  # Also what the Quickshell journal sheet (./niri) runs, as a second Neovim
+  # in its own terminal widget. This file is the one place that knows where
+  # the notes live.
   setup = pkgs.writeText "journal.lua" ''
-    local root = vim.fn.expand("~/chalet/journals/")
+    local chalet = vim.fn.expand("~/chalet")
+    local root = chalet .. "/journals/"
 
     local function today()
       return root .. os.date("%Y/%m/%d") .. ".mg"
@@ -57,15 +60,14 @@ let
         end
       end,
     })
+
+    vim.fn.mkdir(root, "p")
+    vim.cmd.cd(vim.fn.fnameescape(chalet))
+    open_today()
   '';
 
   nvim = pkgs.writeShellScript "journal-nvim" ''
-    chalet_dir="$HOME/chalet"
-    day="$(${pkgs.coreutils}/bin/date +%Y/%m/%d)"
-    mkdir -p "$chalet_dir/journals/''${day%/*}"
-    cd "$chalet_dir"
-    ${lib.getExe config.programs.neovim.finalPackage} -S ${setup} "$chalet_dir/journals/$day.mg"
-    exit 0
+    exec ${lib.getExe config.programs.neovim.finalPackage} -S ${setup}
   '';
 
   # `%` is doubled: systemd expands specifiers in ExecStart.

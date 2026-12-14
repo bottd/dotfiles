@@ -24,11 +24,25 @@
 (defn mode-chosen? [kwinrc]
   (not (nil? (ini-value kwinrc "Plugins" "kiriEnabled"))))
 
-(defn config-home []
-  (or (os/getenv "XDG_CONFIG_HOME") (string (os/getenv "HOME") "/.config")))
+(defn xdg-home [variable fallback]
+  (or (os/getenv variable) (string (os/getenv "HOME") "/" fallback)))
 
 (defn slurp-or-empty [path]
   (try (string (slurp path)) ([_] "")))
+
+(defn command-bind?
+  "Whether name is one of home/linux/plasma.nix's command shortcut files."
+  [name]
+  (and (string/has-prefix? "kiri-bind-" name) (string/has-suffix? ".desktop" name)))
+
+(defn command-binds
+  "[[file key] ...] for the command shortcut files in dir."
+  [dir]
+  (seq [name :in (try (os/dir dir) ([_] @[]))
+        :when (command-bind? name)
+        :let [key (ini-value (slurp-or-empty (string dir "/" name)) "Desktop Entry" "X-KDE-Shortcuts")]
+        :when key]
+    [name key]))
 
 (defn wallpaper-script
   "Plasma shell JS that puts landscape on wide screens and portrait on tall ones."
@@ -59,8 +73,15 @@
 (defn set-wallpaper [landscape portrait]
   (run-plasma-script (wallpaper-script landscape (or portrait landscape))))
 
+(defn set-launch-key
+  "Sets the key of a command shortcut .desktop file; kglobalaccel reads it at login."
+  [service key]
+  (sh/exec "kwriteconfig6" "--file" "kglobalshortcutsrc"
+           "--group" "services" "--group" service
+           "--key" "_launch" key))
+
 (defn setup [niri-config &opt landscape portrait]
-  (unless (mode-chosen? (slurp-or-empty (string (config-home) "/kwinrc")))
+  (unless (mode-chosen? (slurp-or-empty (string (xdg-home "XDG_CONFIG_HOME" ".config") "/kwinrc")))
     (sh/exec "kiri-mode" "kiri" "--no-osd"))
   # The program binds are home/linux/plasma.nix's: most niri ones call
   # Quickshell or swaylock, which don't run under Plasma.
@@ -68,9 +89,13 @@
     (sh/exec "niri2kiri" niri-config "--apply" "--no-spawn"))
   # System Settings' default Meta+I would clash with the niri bind
   # (previous desktop). kglobalaccel reads this at login.
-  (sh/exec "kwriteconfig6" "--file" "kglobalshortcutsrc"
-           "--group" "services" "--group" "systemsettings.desktop"
-           "--key" "_launch" "none")
+  (set-launch-key "systemsettings.desktop" "none")
+  # X-KDE-Shortcuts is only a default: a key that was taken when kglobalaccel
+  # first saw the file (Meta+J, while Kiri still had it for focus-down) is
+  # dropped and stays dropped. Writing the key itself makes the file win, from
+  # the next login on.
+  (each [name key] (command-binds (string (xdg-home "XDG_DATA_HOME" ".local/share") "/applications"))
+    (set-launch-key name key))
   (when landscape (set-wallpaper landscape portrait)))
 
 (defn selftest []
@@ -83,6 +108,10 @@
   (assert (not (mode-chosen? "[Plugins]\nslideEnabled=false\n[Script-kiri]\nkiriEnabled=true\n")))
   (assert (not (mode-chosen? "")))
   (assert (= "true" (ini-value "[Plugins]\r\n  kiriEnabled=true  \r\n" "Plugins" "kiriEnabled")))
+  (assert (command-bind? "kiri-bind-journal.desktop"))
+  (assert (not (command-bind? "pocket-key-overlay.desktop")))
+  (assert (not (command-bind? "kiri-bind-journal.desktop.bak")))
+  (assert (empty? (command-binds "/nonexistent")))
   (def js (wallpaper-script "/w/land.png" "/w/port.png"))
   (assert (string/find "'/w/port.png' : '/w/land.png'" js))
   (print "ok"))
