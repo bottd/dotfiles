@@ -122,8 +122,8 @@ it when you pick wrong.
 ## Not ported
 
 Machine-written files stay as they are: ``flake.lock``,
-``hosts/*/hardware-configuration.nix``, the claude ``settings.json``, images and
-patches.
+``hosts/*/hardware-configuration.nix``, glide's ``glide.d.ts``, the claude
+``settings.json``, images and patches.
 
 ## Ported
 
@@ -135,6 +135,15 @@ patches.
 - [Zoxide](zoxide.mg): ``home/common/zoxide.nix``
 - [Direnv](direnv.mg): ``home/common/direnv.nix``
 - [CLI tools](cli.mg): ``home/common/cli.nix``
+- [Ghostty](ghostty.mg): ``home/common/ghostty.nix``
+- [Zellij](zellij.mg): ``home/common/zellij.nix``
+- [Syncthing](syncthing.mg): the mesh in ``lib/``, the workstation module, and
+  the flake output
+- [Glide](glide.mg): ``home/common/browser.nix`` and ``home/common/glide/``
+- [Stylix](stylix.mg): the scheme function in ``lib/`` and the system, home and
+  Linux modules
+- [Dither Press](dither-press.mg): ``home/common/dither-press.nix``,
+  ``outputs/press-palettes.nix``
 - [Neovim](neovim/neovim.mg): everything under ``home/common/neovim/``, in eight
   documents. ``lux.toml`` was regrouped by bundle, so it is the one file that is
   not byte-identical to what it replaced. It parses to the same TOML.
