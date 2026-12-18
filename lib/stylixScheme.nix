@@ -4,8 +4,12 @@
   scheme,
 }:
 let
+  # stylix names its KDE colour scheme after `scheme` (letters only), and
+  # Plasma only applies it on a rebuild when that comes out PascalCase; without
+  # a name it is `untitled` and Plasma keeps whatever colours it had.
   melange = {
     dark = {
+      scheme = "Melange Dark";
       base00 = "292522";
       base01 = "34302C";
       base02 = "403A36";
@@ -24,6 +28,7 @@ let
       base0F = "BD8183";
     };
     light = {
+      scheme = "Melange Light";
       base00 = "F1F1F1";
       base01 = "E9E1DB";
       base02 = "D9D3CE";
