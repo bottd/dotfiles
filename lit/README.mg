@@ -1,25 +1,75 @@
 ``attr:
 title "Literate dotfiles"
+kind "note"
 ``
 
 # Literate dotfiles
 
-The documents in ``lit/`` are the source for the files they declare. Each one
-explains a *concern* rather than a file: one document can emit modules across
-``system/``, ``home/`` and ``scripts/`` when they only make sense together.
+The documents in ``lit/`` are the source for the files they declare. There is one
+document per *tool*, and it holds everything about that tool. From there it
+tangles outwards into the file structure: a single module, a whole directory,
+or modules spread across ``system/``, ``home/`` and ``scripts/``.
+
+## The base
+
+Every document says what it is in its ``attr`` block, which makes ``lit/`` something
+to query as well as read:
+
+- ``kind``: ``tool`` for a document that owns files, ``bundle`` for one part of a
+  bigger tool, ``note`` for one that only explains (this one, and [Nix](nix.mg))
+- ``tool``: on a bundle, the tool it belongs to
+- ``layer``: a directory of the flake the tool tangles into. A tool in several
+  layers repeats the line, one ``layer`` each, because a query's ``val()`` reads
+  only the first value on a line.
+
+``sh:name=queries:
+mog query 'top() > kind[val() = tool]' lit/
+mog query 'top() > layer[val() = "home/common"]' lit/
+mog query 'top() > tool[val() = neovim]' lit/
+``
+
+The first lists every tool, the second everything with a module in
+``home/common``, and the third the bundles that make up neovim.
+
+## Bundles
+
+A configuration too big for one document gets a directory, and is split by
+*bundle*: a group of plugins or settings that do one job together.
+[Neovim](neovim/neovim.mg) is the example. The document named after the tool is
+its core and lists the bundles.
+
+A file that several bundles add to is declared once, as a skeleton, by the
+document that owns its shape. Each bundle keeps its own lines in a named block,
+and the skeleton pulls it in at the place it belongs:
+
+``text:
+<<completion:git>>
+``
+
+That is how ``lux.toml`` and neovim's ``default.nix`` are put together.
+
+The document in a reference is a path from the document it is written in, the
+way a link is, because everything here is tangled with ``--qualify path``. A
+bundle reaches its neighbour as ``completion`` and a document one level up as
+``"../nix"``, quoted because of the slash. Two tools can each have an
+``editing.mg`` without meeting.
+
+Regrouping a shared file by bundle reorders it, which is an edit and not a
+port. Tangle it, then compare the old and new file by parsing them, and read
+the diff for comments, which a parser doesn't see.
 
 ## Tangling
 
 From the repository root:
 
 ``sh:name=tangle:
-mweb tangle --no-header lit/
+mweb tangle --no-header --qualify path lit/
 ``
 
 To check without writing:
 
 ``sh:name=check:
-mweb check --no-header lit/
+mweb check --no-header --qualify path lit/
 mog check lit/
 ``
 
@@ -27,8 +77,8 @@ mog check lit/
 not resolve, a generated file that was edited by hand (``drift``, with the
 first changed line), and a declared file that was never generated (``missing``).
 ``mog check`` checks the same documents as notes: links and metadata. Give
-``mweb check`` the same ``--no-header`` as the tangle, or every file reads as
-drifted.
+``mweb check`` the same ``--no-header`` and ``--qualify`` as the tangle, or every
+file reads as drifted and the references between directories don't resolve.
 
 Generated files stay committed at their usual paths. A git flake only sees
 tracked files, and mweb is not a flake input, so nix never runs the tangler.
@@ -47,9 +97,10 @@ a run that prints nothing means everything is current.
 1. Look for anything mweb would read as its own syntax:
    ``git grep -n '<<' -- FILE``, since a line mixing a reference with other text is
    a tangle error, and lines starting with two backticks, which close a block.
-2. Write the document. Split a file into named blocks only where the prose has
-   something to say about the piece.
-3. Run ``mweb check --no-header lit/``. The file being ported is still the
+2. Write the document, with ``kind "tool"`` and its ``layer``. Start a nix module
+   from a template in [Nix](nix.mg) when one reproduces the file. Split a file
+   into named blocks only where the prose has something to say about the piece.
+3. Run the check above. The file being ported is still the
    original, so a pass means the document reproduces it byte for byte: nothing
    changed, and there's no host to evaluate. A ``drift`` names the first line
    that differs. Nothing needs tangling for a port at all.
@@ -78,3 +129,12 @@ patches.
 
 - [Zsh](zsh.mg): ``home/common/zsh.nix``
 - [Tailscale](tailscale.mg): four modules across ``system/`` and ``home/``
+- [Git](git.mg): ``home/common/git.nix``
+- [Jujutsu](jujutsu.mg): ``home/common/jujutsu.nix``
+- [Starship](starship.mg): ``home/common/starship/default.nix``
+- [Zoxide](zoxide.mg): ``home/common/zoxide.nix``
+- [Direnv](direnv.mg): ``home/common/direnv.nix``
+- [CLI tools](cli.mg): ``home/common/cli.nix``
+- [Neovim](neovim/neovim.mg): everything under ``home/common/neovim/``, in eight
+  documents. ``lux.toml`` was regrouped by bundle, so it is the one file that is
+  not byte-identical to what it replaced. It parses to the same TOML.

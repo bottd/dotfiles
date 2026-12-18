@@ -1,12 +1,13 @@
 ``attr:
 title "Zsh"
+kind "tool"
 layer "home/common"
 ``
 
 # Zsh
 
 The shell itself, plus two things it does at startup. The prompt and directory
-jumping live in their own modules (``starship``, ``zoxide``).
+jumping are their own tools: [Starship](starship.mg) and [Zoxide](zoxide.mg).
 
 ## Module
 

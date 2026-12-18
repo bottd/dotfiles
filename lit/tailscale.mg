@@ -1,6 +1,10 @@
 ``attr:
 title "Tailscale"
-layer "system/common" "system/nixOS" "home/linux" "home/darwin"
+kind "tool"
+layer "system/common"
+layer "system/nixOS"
+layer "home/linux"
+layer "home/darwin"
 ``
 
 # Tailscale
@@ -16,9 +20,11 @@ Despite its directory, ``system/common/tailscale.nix`` is imported only by
 macbook gets no nix-managed daemon (see [macOS](#macOS)).
 
 ``nix:file="system/common/tailscale.nix":
-_: {
-  services.tailscale.enable = true;
-}
+<<nix:plain>>(tailscale:daemon)
+``
+
+``nix:name=daemon:
+services.tailscale.enable = true;
 ``
 
 ## NixOS
@@ -63,9 +69,11 @@ Linux desktops get the systray from home-manager, which runs it as a user
 service tied to the graphical session.
 
 ``nix:file="home/linux/tailscale.nix":
-_: {
-  services.tailscale-systray.enable = true;
-}
+<<nix:plain>>(tailscale:tray)
+``
+
+``nix:name=tray:
+services.tailscale-systray.enable = true;
 ``
 
 ## macOS
@@ -75,12 +83,13 @@ CLI, and a one-line wrapper puts it on ``PATH`` as ``tailscale``, so the command
 the same on every machine.
 
 ``nix:file="home/darwin/tailscale.nix":
-{ pkgs, ... }:
-{
-  home.packages = [
-    (pkgs.writeShellScriptBin "tailscale" ''
-      exec /Applications/Tailscale.app/Contents/MacOS/Tailscale "$@"
-    '')
-  ];
-}
+<<nix:module>>(pkgs, tailscale:wrapper)
+``
+
+``nix:name=wrapper:
+home.packages = [
+  (pkgs.writeShellScriptBin "tailscale" ''
+    exec /Applications/Tailscale.app/Contents/MacOS/Tailscale "$@"
+  '')
+];
 ``
