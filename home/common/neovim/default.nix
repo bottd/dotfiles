@@ -91,7 +91,6 @@ in
   programs.neovim = {
     defaultEditor = true;
     enable = true;
-    package = nixpkgs-unstable.neovim-unwrapped;
     initLua =
       #lua
       ''
