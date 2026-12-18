@@ -1,7 +1,23 @@
 _: {
-  programs.steam.config.apps.deadlock = {
-    id = 1422450;
+  programs.steam.config.apps."1422450" = {
+    name = "Deadlock";
     compatTool = "GE-Proton";
-    launchOptions = ''LD_PRELOAD="" gamemoderun %command% -no_prewarm_map'';
+    env.LD_PRELOAD = "";
+    wrappers = [ "gamemoderun" ];
+    args = [ "-no_prewarm_map" ];
+
+    # The game rewrites video.txt and its keybind files on exit, so only settings
+    # that can be reapplied as console variables at launch are declared here.
+    # Paths are relative to the install directory (steamapps/common/Deadlock).
+    files.game.patch."game/citadel/cfg/autoexec.cfg" = {
+      format = "sourceConvars";
+      createIfMissing = true;
+      content = {
+        # Motion blur has no menu toggle.
+        r_citadel_motion_blur = 0;
+        r_depth_of_field = 0;
+        sensitivity = 0.347;
+      };
+    };
   };
 }

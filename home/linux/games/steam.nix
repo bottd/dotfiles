@@ -5,6 +5,9 @@
     gamescope
   ];
 
+  # Changes to Steam's own config are written the next time Steam is closed.
+  programs.steam.config.enable = true;
+
   stylix.targets.mangohud.enable = true;
 
   programs.mangohud = {
