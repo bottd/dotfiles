@@ -123,7 +123,7 @@ it when you pick wrong.
 
 Machine-written files stay as they are: ``flake.lock``,
 ``hosts/*/hardware-configuration.nix``, glide's ``glide.d.ts``, the claude
-``settings.json``, images and patches.
+``settings.json``, the seo ``package-lock.json``, images and patches.
 
 ## Ported
 
@@ -139,11 +139,26 @@ Machine-written files stay as they are: ``flake.lock``,
 - [Zellij](zellij.mg): ``home/common/zellij.nix``
 - [Syncthing](syncthing.mg): the mesh in ``lib/``, the workstation module, and
   the flake output
-- [Glide](glide.mg): ``home/common/browser.nix`` and ``home/common/glide/``
+- [Glide](glide/glide.mg): ``home/common/browser.nix`` and ``home/common/glide/``,
+  in three documents
 - [Stylix](stylix.mg): the scheme function in ``lib/`` and the system, home and
   Linux modules
 - [Dither Press](dither-press.mg): ``home/common/dither-press.nix``,
   ``outputs/press-palettes.nix``
-- [Neovim](neovim/neovim.mg): everything under ``home/common/neovim/``, in eight
-  documents. ``lux.toml`` was regrouped by bundle, so it is the one file that is
+- [Discord](discord/discord.mg): ``home/linux/equibop/`` and
+  ``scripts/discord-ramp.janet``, in three documents
+- [Steam](games/steam.mg), [Counter-Strike](games/counter-strike.mg),
+  [Deadlock](games/deadlock.mg): ``home/linux/games/``
+- [Journal](journal.mg): ``home/linux/journal.nix``
+- [mpv](mpv.mg): ``home/linux/mpv/``
+- [Spotify](spotify.mg): ``home/linux/spicetify.nix``
+- [Tresorit](tresorit.mg): ``home/linux/tresorit.nix`` and its install script
+- [Desktop applications](desktop-apps.mg): ``home/linux/desktop.nix``
+- [Bitwarden](bitwarden.mg): ``home/desktop/bitwarden.nix``
+- [Emacs](emacs.mg): ``home/desktop/emacs.nix``
+- [Koa](koa.mg): ``home/desktop/koa/``
+- [Toolchains](toolchains.mg): ``home/desktop/language.nix``
+- [AI tools](ai/ai.mg): ``home/desktop/ai/``, in five documents
+- [Neovim](neovim/neovim.mg): everything under ``home/common/neovim/`` and
+  ``home/desktop/neovim/``, in twelve documents. ``lux.toml`` was regrouped by bundle, so it is the one file that is
   not byte-identical to what it replaced. It parses to the same TOML.

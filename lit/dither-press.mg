@@ -11,7 +11,7 @@ The desktop's visual style: ink keylines, an accent plate printed off-register,
 square trims, and dither only at the seams. This is where the style is turned
 into values. It reads the [Stylix](stylix.mg) palette once and exposes roles and
 sizes as ``config.lib.ditherPress``, so every surface that draws the style maps
-base16 slots the same way. [Ghostty](ghostty.mg) and [Glide](glide.mg) read
+base16 slots the same way. [Ghostty](ghostty.mg) and [Glide](glide/glide.mg) read
 it, and so does the Quickshell bar.
 
 ## Module

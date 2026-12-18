@@ -62,6 +62,8 @@ type = "builtin"
 
 <<languages:git>>
 
+<<janet:git>>
+
 <<treesitter:git>>
 
 <<interface:git>>
