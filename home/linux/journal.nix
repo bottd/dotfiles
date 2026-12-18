@@ -4,7 +4,7 @@
   pkgs,
   ...
 }:
-# The daily note on Mod+J: Neovim in a Ghostty quick terminal, a layer-shell
+# The daily note on Alt+J: Neovim in a Ghostty quick terminal, a layer-shell
 # surface on the overlay layer, so it sits above a fullscreen game and neither
 # niri nor Kiri tiles it. A dedicated Ghostty instance waits from login on.
 # The first press (and the first after a `:q`) starts Neovim; from then on the
@@ -93,7 +93,7 @@ in
   lib.journal = {
     inherit nvim;
 
-    # One exec of busctl, no shell: what Mod+J runs under niri (./niri) and
+    # One exec of busctl, no shell: what Alt+J runs under niri (./niri) and
     # Plasma (./plasma.nix). The bus starts the service below if it is down.
     toggle = [
       "${pkgs.systemd}/bin/busctl"

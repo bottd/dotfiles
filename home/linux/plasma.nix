@@ -29,7 +29,7 @@ in
     bind "terminal" "ghostty" "Meta+Return"
     // bind "lock" "loginctl lock-session" "Meta+Alt+L"
     # The journal quick terminal (./journal.nix).
-    // bind "journal" (lib.concatStringsSep " " config.lib.journal.toggle) "Meta+J";
+    // bind "journal" (lib.concatStringsSep " " config.lib.journal.toggle) "Alt+J";
 
   # Plasma's kde-gtk-config rewrites ~/.gtkrc-2.0 in place, turning stylix's
   # symlink into a plain file that then blocks home-manager activation.

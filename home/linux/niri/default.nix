@@ -433,7 +433,7 @@ in
           };
           # The journal quick terminal (../journal.nix). A game that inhibits
           # compositor shortcuts must not swallow the key that puts it away.
-          "Mod+J" = {
+          "Alt+J" = {
             repeat = false;
             allow-inhibiting = false;
             action.spawn = config.lib.journal.toggle;
@@ -444,10 +444,7 @@ in
           # Focus (vim keys)
           "Mod+H".action = focus-column-left;
           "Mod+L".action = focus-column-right;
-          # Mod+J is the journal, so focus-down is on bare Alt+J (nothing in a
-          # terminal uses it); Alt+K goes the other way from the same chord.
-          "Alt+J".action = focus-window-down;
-          "Alt+K".action = focus-window-up;
+          "Mod+J".action = focus-window-down;
           "Mod+K".action = focus-window-up;
 
           # Move
