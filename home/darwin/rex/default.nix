@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  theme,
   ...
 }:
 let
@@ -71,10 +70,11 @@ in
     '';
   };
 
-  # Rex picks its light or dark imported theme from its own appearance
-  # setting, not the system's, so pin it to the host's appearance.
+  # Follow the system, which ../appearance.nix switches live. A running Rex
+  # ignores outside changes to this setting, so pinning light/dark here would
+  # only apply after a full quit.
   targets.darwin.defaults."com.superlogical.rex" = {
-    "Workspace.appearance" = theme.appearance;
+    "Workspace.appearance" = "automatic";
     # No chime when an agent/program finishes.
     "Workspace.playsProgramActivitySounds" = false;
     # Vertical tabs in a left sidebar (Settings > Interface > Toolbar: Left).

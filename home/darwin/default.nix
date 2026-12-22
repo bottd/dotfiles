@@ -2,6 +2,7 @@
 {
   imports = [
     inputs.mac-app-util.homeManagerModules.default
+    ./appearance.nix
     ./karabiner
     ./libiconv.nix
     ./rex
