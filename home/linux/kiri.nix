@@ -82,6 +82,8 @@ in
       # off-register behind it.
       focus-ring.off = { };
       border = {
+        # Kiri draws no border without it.
+        on = { };
         # 4, not 2: a 2px keyline disappeared against the dithered wallpaper
         # on the 1440p panels.
         width = 4;

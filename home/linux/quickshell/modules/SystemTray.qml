@@ -77,7 +77,14 @@ RowLayout {
                 cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                 // An icon-only tray item's name exists nowhere but its tooltip.
-                onPressAndHold: trayTip.pinned = true
+                // Touch has no right button either, so a long press opens the menu,
+                // which is titled with that name.
+                onPressAndHold: {
+                    if (modelData.hasMenu)
+                        trayMenu.show(modelData);
+                    else
+                        trayTip.pinned = true;
+                }
                 onClicked: function (mouse) {
                     if (modelData.hasMenu && (modelData.onlyMenu || mouse.button === Qt.RightButton)) {
                         trayMenu.show(modelData);

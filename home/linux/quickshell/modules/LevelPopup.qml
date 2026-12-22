@@ -151,14 +151,18 @@ PanelWindow {
                     label: root.muted ? "UNMUTE" : "MUTE"
                 }
             }
-            Text {
+            Row {
                 visible: root.keyboardDriven
-                Layout.fillWidth: true
-                text: "← → adjust · M mutes · Esc closes"
-                elide: Text.ElideRight
-                color: root.theme.textMuted
-                font.family: root.theme.fontFamily
-                font.pixelSize: root.theme.captionSize
+                spacing: root.theme.gap
+                Repeater {
+                    model: [["← →", "Adjust"], ["M", root.muted ? "Unmute" : "Mute"], ["ESC", "Close"]]
+                    KeyHint {
+                        required property var modelData
+                        theme: root.theme
+                        key: modelData[0]
+                        label: modelData[1]
+                    }
+                }
             }
         }
     }

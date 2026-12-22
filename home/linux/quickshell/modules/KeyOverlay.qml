@@ -225,33 +225,33 @@ PanelWindow {
     readonly property int chartPitch: chartRowHeight + theme.pressOffset + theme.ruleWidth // 47
     readonly property int chartHeadingHeight: theme.fontSize * 2 // 24
     readonly property var chart: {
+        // Laid out even while a submenu or a search shows, because the sheet
+        // keeps the chart's height throughout.
         const slots = [], headings = [], bottoms = [0, 0];
-        if (charted) {
-            for (const group of chartGroups) {
-                const members = [];
-                visibleItems.forEach((item, index) => {
-                    if (item.group === group.name)
-                        members.push(index);
-                });
-                if (!members.length)
-                    continue;
-                // More room above a group heading than below it.
-                let y = bottoms[group.column] ? bottoms[group.column] + Math.round(theme.gap * 1.5) : 0;
-                headings.push({
-                    text: group.name.toUpperCase(),
+        for (const group of chartGroups) {
+            const members = [];
+            menu.filter(available).forEach((item, index) => {
+                if (item.group === group.name)
+                    members.push(index);
+            });
+            if (!members.length)
+                continue;
+            // More room above a group heading than below it.
+            let y = bottoms[group.column] ? bottoms[group.column] + Math.round(theme.gap * 1.5) : 0;
+            headings.push({
+                text: group.name.toUpperCase(),
+                column: group.column,
+                y: y
+            });
+            y += chartHeadingHeight;
+            for (const index of members) {
+                slots[index] = {
                     column: group.column,
                     y: y
-                });
-                y += chartHeadingHeight;
-                for (const index of members) {
-                    slots[index] = {
-                        column: group.column,
-                        y: y
-                    };
-                    y += chartPitch;
-                }
-                bottoms[group.column] = y;
+                };
+                y += chartPitch;
             }
+            bottoms[group.column] = y;
         }
         return {
             slots: slots,
@@ -260,7 +260,32 @@ PanelWindow {
         };
     }
     // The footer's key caps. Esc is labelled with what it will actually do.
+    // Enter is labelled with what it does to the selected row; "" when nothing
+    // would happen.
+    readonly property string enterHint: {
+        const item = visibleItems[selectedIndex];
+        if (!item)
+            return "";
+        if (mode === "games")
+            return "Play";
+        if (mode === "web")
+            return item.search ? "Search" : "Open";
+        if (mode === "network") {
+            if (item.editor)
+                return "Open";
+            if (!item.args)
+                return "";
+            if (item.kind === "radio")
+                return item.active ? "Turn off" : "Turn on";
+            return item.active ? "Disconnect" : "Connect";
+        }
+        return mode === "launcher" || item.items || item.targetMode || item.application || item.shellAction === "volume" ? "Open" : "Run";
+    }
     readonly property var hints: {
+        const enter = enterHint ? [["ENTER", enterHint]] : [];
+        const select = visibleItems.length > 1 ? [["↑ ↓", "Select"]] : [];
+        // Letters run commands only while the search field isn't taking them.
+        const letters = mode === "commands" && !search.focus;
         const escape = ["ESC", hasQuery ? "Clear" : (canGoBack ? "Back" : "Close")];
         if (mode === "journal")
             return [["MOD+SPACE", "Close"]];
@@ -269,12 +294,11 @@ PanelWindow {
         if (secretItem)
             return [["ENTER", "Connect"], ["CTRL+S", secretRevealed ? "Hide" : "Show"], ["ESC", "Cancel"]];
         if (mode === "games")
-            return [["ENTER", "Play"], ["SHIFT+ENTER", "Play in Steam"]].concat(steamEntry ? [["CTRL+S", "Open Steam"]] : [], [escape]);
+            return enter.concat(enterHint ? [["SHIFT+ENTER", "Play in Steam"]] : [], steamEntry ? [["CTRL+S", "Open Steam"]] : [], [escape]);
         if (mode === "network")
-            return [["↑ ↓", "Select"], ["ENTER", "Connect"], ["CTRL+R", "Rescan"], escape];
-        if (charted)
-            return [["A–Z", "Run"], ["← ↑ ↓ →", "Move"], ["ENTER", "Open"], ["/", "Search"], escape];
-        return (mode === "commands" ? [["A–Z", "Run"]] : []).concat([["↑ ↓", "Select"], ["ENTER", "Open"], escape]);
+            return select.concat(enter, [["CTRL+R", "Rescan"], escape]);
+        const move = charted && letters ? [["← ↑ ↓ →", "Select"]] : select;
+        return (letters ? [["A–Z", "Run"]] : []).concat(move, enter, letters ? [["/", "Search"]] : [], [escape]);
     }
     readonly property var modeText: ({
             commands: {
@@ -304,7 +328,8 @@ PanelWindow {
             network: {
                 heading: "NETWORK",
                 searchName: secretItem ? secretItem.secret : "Filter networks",
-                placeholder: secretItem ? secretItem.secret : "Filter networks · / to type",
+                // The line under the field asks for the secret, and stays while it is typed.
+                placeholder: secretItem ? "" : "Filter networks · / to type",
                 empty: networkFailed && !networkItems.length ? "NetworkManager isn't answering · try nmcli in a terminal" : (!networkLoaded ? "Reading connections…" : "No matching networks · Esc clears the search")
             },
             journal: {
@@ -319,7 +344,19 @@ PanelWindow {
     readonly property var activeItems: path.reduce((items, entry) => (items.find(item => item.key === entry.key) || entry).items, menu)
     // Each list is only computed in its own mode; the others would be rescored
     // on every keystroke for nothing.
-    readonly property var filteredCommands: mode !== "commands" ? [] : activeItems.filter(item => available(item) && (!search.text.trim() || fuzzyScore(search.text.trim().toLowerCase(), item.label + " " + (item.description || "")) > Number.NEGATIVE_INFINITY))
+    readonly property var filteredCommands: {
+        if (mode !== "commands")
+            return [];
+        const items = activeItems.filter(available);
+        const needle = search.text.trim().toLowerCase();
+        if (!needle)
+            return items;
+        // Best match first, a label ahead of a description, so Enter runs what was typed.
+        return items.map(item => ({
+                    item: item,
+                    score: Math.max(fuzzyScore(needle, item.label), fuzzyScore(needle, item.description) - 25)
+                })).filter(match => match.score > Number.NEGATIVE_INFINITY).sort((a, b) => b.score - a.score).map(match => match.item);
+    }
     readonly property var filteredApplications: {
         if (mode !== "launcher")
             return [];
@@ -559,7 +596,8 @@ PanelWindow {
     // Web rows carry their keycap glyph as `key`, like command rows do.
     function addressItem(address) {
         return {
-            key: "↗",
+            // nf-md-open_in_new
+            key: "󰏌",
             label: address.replace(/^https?:\/\//i, ""),
             description: "Open in Glide",
             url: address
@@ -567,7 +605,9 @@ PanelWindow {
     }
     function searchItem(query, description) {
         return {
-            key: "?",
+            // nf-md-magnify
+            key: "󰍉",
+            search: true,
             label: query,
             description: description,
             url: theme.searchUrl.replace("{searchTerms}", encodeURIComponent(query))
@@ -669,6 +709,8 @@ PanelWindow {
         if (item.secret) {
             clearSecret();
             secretItem = item;
+            // Dropping a filter brings the other rows back above this one.
+            selectedIndex = Math.max(0, filteredNetwork.findIndex(row => row.id === item.id));
             search.forceActiveFocus();
             return;
         }
@@ -684,10 +726,12 @@ PanelWindow {
             runNetwork(secretItem, search.text);
     }
     function clearSecret() {
+        // Emptied while it still counts as a secret: once it is a filter again,
+        // the change would send the highlight back to the top.
+        search.text = "";
         secretItem = null;
         secretRevealed = false;
         secretNote = "";
-        search.text = "";
     }
     function cancelSecret() {
         clearSecret();
@@ -1137,15 +1181,20 @@ PanelWindow {
         PressPanel {
             id: panel
             theme: root.theme
-            anchors.centerIn: parent
+            // Every sheet hangs from the same top edge, so BACK and CLOSE stay
+            // put when a shorter sheet gives way to a taller one.
+            readonly property int fullHeight: Math.min(parent.height - root.theme.fontSize * 4, root.theme.fontSize * 44)
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.round((parent.height - fullHeight) / 2)
             onPressedOut: {
                 if (!root.open)
                     root.presented = false;
             }
             width: Math.min(parent.width - root.theme.fontSize * 4, root.theme.fontSize * (root.mode === "journal" ? 90 : 62))
-            height: Math.min(parent.height - root.theme.fontSize * 4, root.theme.fontSize * 44)
+            height: root.mode === "commands" ? Math.min(fullHeight, sheet.implicitHeight + root.chart.height + root.theme.inset * 2 + offset) : fullHeight
 
             ColumnLayout {
+                id: sheet
                 anchors.fill: parent
                 anchors.margins: root.theme.inset
                 spacing: root.theme.gap
@@ -1205,6 +1254,8 @@ PanelWindow {
                         readonly property bool failed: !busy && !root.networkMessageOk
                         readonly property string note: root.networkPending ? "WORKING ON " + root.networkPending.toUpperCase() + "…" : (root.networkScanning ? "SCANNING…" : root.networkMessage)
                         visible: root.mode === "network" && note !== ""
+                        // Sized to its text, so it sits against CLOSE.
+                        Layout.fillWidth: false
                         Layout.maximumWidth: root.theme.fontSize * 30
                         spacing: Math.round(root.theme.fontSize / 2.4)
                         Accessible.role: Accessible.StaticText
@@ -1319,7 +1370,7 @@ PanelWindow {
                     Rectangle {
                         visible: root.secretFailed
                         Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: Math.round(root.theme.captionSize / 4)
+                        Layout.topMargin: Math.round((secretLine.implicitHeight / Math.max(1, secretLine.lineCount) - implicitHeight) / 2)
                         implicitWidth: root.theme.markerSize
                         implicitHeight: implicitWidth
                         color: root.theme.danger
@@ -1341,7 +1392,8 @@ PanelWindow {
 
                 Flickable {
                     id: chartView
-                    readonly property int columnWidth: Math.floor((width - root.theme.gap) / 2)
+                    readonly property int gutter: contentHeight > height ? root.theme.fontSize : 0
+                    readonly property int columnWidth: Math.floor((width - gutter - root.theme.gap) / 2)
                     readonly property int columnPitch: columnWidth + root.theme.gap
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -1353,7 +1405,7 @@ PanelWindow {
                         theme: root.theme
                     }
                     Repeater {
-                        model: root.chart.headings
+                        model: root.charted ? root.chart.headings : []
                         Item {
                             required property var modelData
                             x: modelData.column * chartView.columnPitch
@@ -1388,6 +1440,8 @@ PanelWindow {
 
                 ListView {
                     id: results
+                    // Room for the scroll bar only when there is one.
+                    readonly property int gutter: contentHeight > height ? root.theme.fontSize : 0
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     visible: root.mode !== "journal" && !root.charted
@@ -1422,9 +1476,9 @@ PanelWindow {
                         readonly property bool game: root.mode === "games"
                         readonly property bool confirming: !!root.confirmationItem && root.confirmationItem.key === modelData.key
                         readonly property bool awaitingSecret: !!root.secretItem && root.secretItem.id === modelData.id
-                        readonly property var slot: root.chart.slots[index] || null
+                        readonly property var slot: root.charted ? root.chart.slots[index] || null : null
                         theme: root.theme
-                        width: slot ? chartView.columnWidth : results.width - root.theme.fontSize
+                        width: slot ? chartView.columnWidth : results.width - results.gutter
                         // Commands are set at the chart's height in a submenu too; rows
                         // that carry an icon and a sentence keep the taller list row.
                         height: root.mode === "commands" ? root.chartRowHeight : root.theme.listRowHeight + root.theme.pressOffset
@@ -1465,11 +1519,20 @@ PanelWindow {
                                 text: result.modelData.key || ""
                                 inverted: result.inverted
                             }
-                            IconImage {
+                            // Icons are drawn for paper, so they keep a paper tile when
+                            // the row reverses. It is the size of a key cap, which
+                            // lines up the labels in every mode.
+                            Rectangle {
                                 visible: result.application || result.game
-                                implicitWidth: root.theme.listIconSize
-                                implicitHeight: root.theme.listIconSize
-                                source: result.application ? (Quickshell.iconPath(result.modelData.icon || "application-x-executable", true) || Qt.resolvedUrl("application.svg")) : (result.game ? root.gameIcon(result.modelData) : "")
+                                implicitWidth: root.theme.controlSize
+                                implicitHeight: root.theme.controlSize - root.theme.ruleWidth
+                                color: root.theme.background
+                                IconImage {
+                                    anchors.centerIn: parent
+                                    implicitWidth: root.theme.listIconSize
+                                    implicitHeight: root.theme.listIconSize
+                                    source: result.application ? (Quickshell.iconPath(result.modelData.icon || "application-x-executable", true) || Qt.resolvedUrl("application.svg")) : (result.game ? root.gameIcon(result.modelData) : "")
+                                }
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -1626,22 +1689,12 @@ PanelWindow {
                     }
                     Repeater {
                         model: root.hints
-                        Row {
+                        KeyHint {
                             required property var modelData
-                            spacing: Math.round(root.theme.fontSize / 2) // 6
-                            PressKey {
-                                theme: root.theme
-                                compact: true
-                                text: parent.modelData[0]
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: parent.modelData[1]
-                                color: root.confirmationItem ? root.theme.danger : root.theme.textMuted
-                                font.family: root.theme.fontFamily
-                                font.pixelSize: root.theme.captionSize
-                                font.bold: !!root.confirmationItem
-                            }
+                            theme: root.theme
+                            key: modelData[0]
+                            label: modelData[1]
+                            dangerous: !!root.confirmationItem
                         }
                     }
                     Item {
