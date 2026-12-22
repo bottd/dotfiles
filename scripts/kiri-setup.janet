@@ -3,7 +3,7 @@
 # Runs at every Plasma login (home/linux/plasma.nix autostarts it). Kiri keeps
 # its mode in kwinrc ([Plugins] kiriEnabled): with no mode chosen yet this
 # starts Kiri mode, and after that the Meta+Ctrl+Shift+K choice sticks. The
-# niri config's binds and theme are imported again on each login, so a
+# binds and theme in home/linux/kiri.nix are imported again on each login, so a
 # light/dark switch reaches Kiri too, and the keys of plasma.nix's command
 # shortcuts are written back.
 
@@ -83,14 +83,14 @@
            "--group" "services" "--group" service
            "--key" "_launch" key))
 
-(defn setup [niri-config &opt landscape portrait]
+(defn setup [kiri-config &opt landscape portrait]
   (unless (mode-chosen? (slurp-or-empty (string (xdg-home "XDG_CONFIG_HOME" ".config") "/kwinrc")))
     (sh/exec "kiri-mode" "kiri" "--no-osd"))
-  # The program binds are home/linux/plasma.nix's: most niri ones call
-  # Quickshell or swaylock, which don't run under Plasma.
-  (when (and niri-config (os/stat niri-config))
-    (sh/exec "niri2kiri" niri-config "--apply" "--no-spawn"))
-  # System Settings' default Meta+I would clash with the niri bind
+  # niri2kiri is Kiri's own importer. The program binds are
+  # home/linux/plasma.nix's.
+  (when (and kiri-config (os/stat kiri-config))
+    (sh/exec "niri2kiri" kiri-config "--apply" "--no-spawn"))
+  # System Settings' default Meta+I would clash with Kiri's bind
   # (previous desktop).
   (set-launch-key "systemsettings.desktop" "none")
   # X-KDE-Shortcuts is only a default: a key that was taken when kglobalaccel

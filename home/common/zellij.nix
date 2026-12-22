@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  nixpkgs-unstable,
   features,
   ...
 }:
@@ -13,13 +12,12 @@
 
   programs.zellij = {
     enable = true;
-    package = nixpkgs-unstable.zellij;
 
     settings = {
       theme = "default";
       default_shell = "zsh";
       mouse_mode = true;
-      # Square pane frames to match niri's trimmed window corners.
+      # Square pane frames to match the trimmed window corners.
       ui.pane_frames.rounded_corners = false;
       show_startup_tips = false;
       show_release_notes = false;

@@ -10,7 +10,6 @@ PanelWindow {
     required property real level
     required property string title
     required property string panelNamespace
-    property bool showMute: false
     property bool muted: false
     // Owners drive `open`; the window stays presented until the panel lifts out.
     property bool open: false
@@ -93,7 +92,7 @@ PanelWindow {
         }
         Keys.onEscapePressed: root.dismissed()
         Keys.onPressed: event => {
-            if (root.showMute && event.text.toLowerCase() === "m") {
+            if (event.text.toLowerCase() === "m") {
                 root.toggleMute();
                 event.accepted = true;
             }
@@ -143,7 +142,6 @@ PanelWindow {
                 PressButton {
                     id: muteButton
                     theme: root.theme
-                    visible: root.showMute
                     implicitWidth: root.theme.fontSize * 7
                     Accessible.name: root.muted ? "Unmute" : "Mute"
                     onClicked: {
@@ -156,7 +154,7 @@ PanelWindow {
             Text {
                 visible: root.keyboardDriven
                 Layout.fillWidth: true
-                text: (root.showMute ? "← → adjust · M mutes · " : "← → adjust · ") + "Esc closes"
+                text: "← → adjust · M mutes · Esc closes"
                 elide: Text.ElideRight
                 color: root.theme.textMuted
                 font.family: root.theme.fontFamily

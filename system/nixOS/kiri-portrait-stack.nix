@@ -1,8 +1,7 @@
 { inputs, pkgs, ... }:
 # Kiri, patched so a portrait output (taller than wide: desktop's DP-3) stacks
 # windows in one column, up to three, instead of opening a column per window.
-# Same idea as scripts/niri-layout.janet under niri, minus the overflow
-# scrolling: a column always splits exactly one screen's height. A fourth
+# There is no overflow scrolling: a column always splits exactly one screen's height. A fourth
 # window starts a new column, and later ones stack there.
 #
 # Every edit is --replace-fail, so a Kiri update that moves this code fails

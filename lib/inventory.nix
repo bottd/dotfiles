@@ -71,7 +71,6 @@ let
                     desktopEnvironment = mkOption {
                       type = types.nullOr (
                         types.enum [
-                          "niri"
                           "plasma"
                           "macos"
                         ]

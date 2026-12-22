@@ -19,7 +19,7 @@
       }
       // lib.genAttrs [ "qmltermwidget-light" "qmltermwidget-dark" ] (
         name:
-        pkgs.callPackage ../home/linux/niri/qmltermwidget.nix {
+        pkgs.callPackage ../home/linux/quickshell/qmltermwidget.nix {
           colors =
             (import ../lib/stylixScheme.nix {
               inherit pkgs;

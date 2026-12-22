@@ -6,6 +6,8 @@ let
   inherit (inputs.nixpkgs) lib;
   inventory = import ./inventory.nix { inherit lib; } (import ../hosts);
   systems = lib.unique (map (host: host.system) (builtins.attrValues inventory));
+  # Kept in reach for packages that need to run ahead of the release: take
+  # `nixpkgs-unstable` as a module argument. Lazy, so it is free while unused.
   # One nixpkgs-unstable instance per system, shared across every mkSystem
   # call — re-importing it per host re-evaluates the whole nixpkgs fixpoint.
   unstableFor = lib.genAttrs systems (

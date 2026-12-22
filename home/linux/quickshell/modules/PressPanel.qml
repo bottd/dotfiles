@@ -7,7 +7,7 @@ Item {
     default property alias contentData: surface.data
     readonly property int offset: theme.panelOffset
     // The panel prints in head-first through the ordered dither and lifts out
-    // tail-first, the same pair niri runs on windows. Owners call printIn()
+    // tail-first. Owners call printIn()
     // when they appear and pressOut() before hiding, then hide on pressedOut.
     property real progress: 1
     property bool closing: false

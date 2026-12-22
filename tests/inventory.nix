@@ -77,6 +77,6 @@ builtins.all (result: result) [
     inventory.pocket.nix.maxJobs == 2 && inventory.pocket.nix.cores == 2
   ))
   (expect "e-ink desktop and animation capabilities are separate" (
-    inventory.eink.features.desktopEnvironment == "niri" && !inventory.eink.features.animations
+    inventory.eink.features.desktopEnvironment == "plasma" && !inventory.eink.features.animations
   ))
 ]

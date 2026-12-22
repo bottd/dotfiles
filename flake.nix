@@ -50,7 +50,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
-    niri.url = "github:sodiboo/niri-flake";
     kiri = {
       url = "github:SeniorMatt/kiri";
       inputs.nixpkgs.follows = "nixpkgs";

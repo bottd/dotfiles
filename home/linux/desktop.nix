@@ -6,6 +6,8 @@
       filezilla
       crosspipe
       nautilus
+      pavucontrol
+      playerctl
       signal-desktop
     ];
   };

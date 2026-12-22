@@ -5,14 +5,14 @@
   ...
 }:
 # The daily note on Alt+J: Neovim in a Ghostty quick terminal, a layer-shell
-# surface on the overlay layer, so it sits above a fullscreen game and neither
-# niri nor Kiri tiles it. A dedicated Ghostty instance waits from login on.
+# surface on the overlay layer, so it sits above a fullscreen game and
+# Kiri does not tile it. A dedicated Ghostty instance waits from login on.
 # The first press (and the first after a `:q`) starts Neovim; from then on the
 # key only shows or hides a surface that is already running.
 let
   busName = "bot.drake.journal";
 
-  # Also what the Quickshell journal sheet (./niri) runs, as a second Neovim
+  # Also what the Quickshell journal sheet (./quickshell) runs, as a second Neovim
   # in its own terminal widget. This file is the one place that knows where
   # the notes live.
   setup = pkgs.writeText "journal.lua" ''
@@ -93,8 +93,8 @@ in
   lib.journal = {
     inherit nvim;
 
-    # One exec of busctl, no shell: what Alt+J runs under niri (./niri) and
-    # Plasma (./plasma.nix). The bus starts the service below if it is down.
+    # One exec of busctl, no shell: what Alt+J runs (./plasma.nix).
+    # The bus starts the service below if it is down.
     toggle = [
       "${pkgs.systemd}/bin/busctl"
       "--user"

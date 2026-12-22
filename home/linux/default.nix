@@ -15,9 +15,9 @@
   ]
   ++ lib.optionals (features.desktopEnvironment != null) [
     ./journal.nix
-    ./niri
-  ]
-  ++ lib.optional (features.desktopEnvironment == "plasma") ./plasma.nix;
+    ./kiri.nix
+    ./plasma.nix
+  ];
 
   # Not behind desktopApps: every host sets default applications (the browser
   # at least), and without `enable` they are silently never written.

@@ -29,7 +29,7 @@
     # e-ink, no dark mode
     appearances = [ "light" ];
     features = {
-      desktopEnvironment = "niri";
+      desktopEnvironment = "plasma";
       desktopApps = false;
     };
     theme = {

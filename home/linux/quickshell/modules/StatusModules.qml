@@ -8,15 +8,12 @@ RowLayout {
     required property var audioStatus
     required property var vpnStatus
     required property var networkStatus
-    required property string backlightText
     required property var battery
     required property date now
     required property var theme
     signal audioClicked
     signal vpnClicked
     signal networkClicked
-    signal backlightClicked
-    signal backlightWheel(bool increase)
 
     spacing: Math.round(theme.fontSize / 3) // 4
 
@@ -105,15 +102,12 @@ RowLayout {
 
         property string text: ""
         property string description: text
-        property bool wheelEnabled: false
         property bool interactive: true
-        property real wheelRemainder: 0
         property string tone: "neutral"
         readonly property bool toned: tone !== "neutral" && tone !== "muted"
         readonly property bool inverted: interactive && buttonMouse.containsMouse
         readonly property int marker: root.theme.markerSize
         signal activated
-        signal scrolled(bool increase)
 
         implicitWidth: face.implicitWidth + root.theme.plateOffset
         implicitHeight: root.theme.controlSize
@@ -184,22 +178,6 @@ RowLayout {
                     tip.pinned = !tip.pinned;
             }
             onPressAndHold: tip.pinned = true
-            onWheel: function (wheel) {
-                if (!control.wheelEnabled) {
-                    wheel.accepted = false;
-                    return;
-                }
-                if (wheel.phase === Qt.ScrollBegin)
-                    control.wheelRemainder = 0;
-                control.wheelRemainder += wheel.angleDelta.y;
-                while (Math.abs(control.wheelRemainder) >= 120) {
-                    const increase = control.wheelRemainder > 0;
-                    control.scrolled(increase);
-                    control.wheelRemainder += increase ? -120 : 120;
-                }
-                if (wheel.phase === Qt.ScrollEnd)
-                    control.wheelRemainder = 0;
-            }
         }
 
         BarTooltip {
@@ -234,15 +212,6 @@ RowLayout {
         description: root.networkStatus.tooltip || "Network"
         tone: root.networkStatus.tone || "neutral"
         onActivated: root.networkClicked()
-    }
-
-    StatusButton {
-        visible: root.backlightText !== ""
-        text: root.backlightText
-        description: "Display brightness"
-        wheelEnabled: true
-        onActivated: root.backlightClicked()
-        onScrolled: increase => root.backlightWheel(increase)
     }
 
     StatusButton {

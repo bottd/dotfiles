@@ -1,47 +1,30 @@
-{ lib, pkgs, ... }:
-# Plasma + Kiri (system/nixOS/plasma.nix) with the KDE chrome stripped. The
-# per-login half (no panels, Ghostty) is in ./home.nix.
+{ lib, ... }:
+# Plasma + Kiri (system/nixOS/plasma.nix) with the KDE chrome stripped, beyond
+# system/nixOS/plasma-lite.nix. The per-login half (no panels, Ghostty) is in ./home.nix.
 {
-  # SDDM preselects the last-used session, which would be niri. Offering only
-  # Plasma makes it fall back to that.
-  services = {
-    displayManager.sessionPackages = lib.mkForce [
-      pkgs.kdePackages.plasma-workspace.sessions
-    ];
+  imports = [ ../../system/nixOS/plasma-lite.nix ];
 
-    # The niri module's Super tap → F13 (Tools), which hosts/pocket/home.nix
-    # binds to the Quickshell key overlay, as under niri.
-    keyd.enable = lib.mkForce true;
+  services = {
+    # Tap Super to emit F13 (Tools), which ./home.nix binds to the Quickshell
+    # key overlay, while preserving Super as the modifier for chords.
+    keyd = {
+      enable = true;
+      keyboards.default = {
+        ids = [ "*" ];
+        settings = {
+          global.overload_tap_timeout = 200;
+          main.meta = "overload(meta, f13)";
+        };
+      };
+    };
 
     # Plasma turns this on by default, and nixos-hardware only enables TLP
     # (./optimizations.nix tunes it) when it's off.
     power-profiles-daemon.enable = false;
   };
 
-  environment.plasma6.excludePackages = with pkgs.kdePackages; [
-    baloo-widgets
-    discover
-    dolphin-plugins
-    elisa
-    kate
-    khelpcenter
-    konsole
-    krdp
-    okular
-    plasma-browser-integration
-    plasma-workspace-wallpapers
-  ];
-  programs.kde-pim.enable = false;
-
   # [$i] locks a key, so nothing already in ~/.config can override it.
   environment.etc = lib.mapAttrs' (name: text: lib.nameValuePair "xdg/${name}" { inherit text; }) {
-    # No splash screen.
-    ksplashrc = ''
-      [KSplash]
-      Engine[$i]=none
-      Theme[$i]=None
-    '';
-
     # No Plasma animations (Kiri's scrolling has its own) or event sounds.
     kdeglobals = ''
       [KDE]
@@ -63,11 +46,6 @@
       logoutEnabled[$i]=false
       squashEnabled[$i]=false
 
-      # niri leaves a disabled shadow out of its KDL, so niri2kiri never
-      # writes it back and the plate shadow from an older import would stick.
-      [Script-kiri]
-      shadowEnabled[$i]=false
-
       [org.kde.kdecoration2]
       BorderSize[$i]=None
       BorderSizeAuto[$i]=false
@@ -85,14 +63,6 @@
       [FeedbackStyle]
       BusyCursor[$i]=false
       TaskbarButton[$i]=false
-    '';
-
-    # Start clean, so a restored session doesn't double up Ghostty; log out
-    # without the confirmation screen.
-    ksmserverrc = ''
-      [General]
-      loginMode[$i]=emptySession
-      confirmLogout[$i]=false
     '';
 
     # The lit panel is the biggest battery draw (~7 W idle vs ~4.3 W off):
@@ -114,12 +84,6 @@
 
       [LowBattery][SuspendAndShutdown]
       SleepMode[$i]=3
-    '';
-
-    # No file indexing.
-    baloofilerc = ''
-      [Basic Settings]
-      Indexing-Enabled[$i]=false
     '';
 
     # No donation popups.

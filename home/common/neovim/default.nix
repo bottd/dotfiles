@@ -1,7 +1,6 @@
 {
   pkgs,
   config,
-  nixpkgs-unstable,
   theme,
   ...
 }:
@@ -13,8 +12,8 @@ let
   spork = pkgs.callPackage ../../../packages/janet/spork.nix { };
   janet-lsp = pkgs.callPackage ./janet/janet-lsp.nix { inherit spork; };
 
-  blinkCmp = nixpkgs-unstable.vimPlugins.blink-cmp;
-  blinkPairs = nixpkgs-unstable.vimPlugins.blink-pairs;
+  blinkCmp = pkgs.vimPlugins.blink-cmp;
+  blinkPairs = pkgs.vimPlugins.blink-pairs;
   libExt = pkgs.stdenv.hostPlatform.extensions.sharedLibrary; # .dylib on darwin, .so on linux
 
 in
@@ -48,8 +47,7 @@ in
 
       # luxstrap downloads a prebuilt lux.so that needs libz.so.1, which
       # NixOS doesn't provide. With one already here it skips the download.
-      ".local/share/nvim/lux.so".source =
-        "${nixpkgs-unstable.luajitPackages.lux-lua}/share/lux-lua/jit/lux.so";
+      ".local/share/nvim/lux.so".source = "${pkgs.luajitPackages.lux-lua}/share/lux-lua/jit/lux.so";
 
       # lux installs blink.* as bare rocks (no .git, no cargo build), so their
       # download/build helpers can't run. Take the native libs from nixpkgs,

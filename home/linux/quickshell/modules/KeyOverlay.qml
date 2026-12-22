@@ -57,14 +57,13 @@ PanelWindow {
     // What the shell knows, so toggle rows can say which way they will go and
     // rows this host can't perform stay off the chart.
     property var vpnStatus: ({})
-    property bool backlightAvailable: true
     property bool audioAvailable: true
     // "on", "off", or "" until rfkill has answered.
     property string airplane: ""
     // The mode the shell opened the panel in. Esc closes from there; it only
     // steps back to COMMANDS from a mode that was reached through it.
     required property string entryMode
-    // Strings, so the shell's five-second status poll reaches `menu` only when
+    // Strings, so the shell's status poll reaches `menu` only when
     // the wording actually changes.
     readonly property string vpnNote: {
         const note = (vpnStatus.tooltip || "").replace(/^vpn: /, "");
@@ -202,13 +201,6 @@ PanelWindow {
             label: "Volume",
             description: "Arrows adjust · M mutes",
             shellAction: "volume"
-        },
-        {
-            key: "b",
-            group: "Levels",
-            label: "Brightness",
-            description: "Arrows adjust",
-            shellAction: "brightness"
         }
     ]
     // The commands root is a printed key chart, not a list: every key shows at
@@ -437,8 +429,6 @@ PanelWindow {
             return false;
         if (item.targetMode === "games" && !theme.gamesListCommand.length)
             return false;
-        if (item.shellAction === "brightness" && !backlightAvailable)
-            return false;
         if (item.shellAction === "volume" && !audioAvailable)
             return false;
         return true;
@@ -533,7 +523,7 @@ PanelWindow {
         return Quickshell.iconPath("steam_icon_" + game.appId, true) || (game.icon ? "file://" + game.icon : Qt.resolvedUrl("application.svg"));
     }
     // `games play` notifies, then blocks on `aurelia play` until the game
-    // exits; the scope keeps it out of quickshell.service. Through Steam
+    // exits; the scope keeps it out of the shell's own unit. Through Steam
     // bridges to the host client so Steamworks multiplayer works.
     function launchGame(game, throughSteam) {
         if (!open)

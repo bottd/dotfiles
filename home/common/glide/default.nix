@@ -3,7 +3,6 @@
   inputs,
   lib,
   pkgs,
-  nixpkgs-unstable,
   ...
 }:
 let
@@ -35,7 +34,7 @@ in
       if isDarwin then
         null
       else
-        nixpkgs-unstable.wrapFirefox (glidePackages.glide-browser-bin-unwrapped.override {
+        pkgs.wrapFirefox (glidePackages.glide-browser-bin-unwrapped.override {
           inherit (config.programs.glide-browser) policies;
         }) { pname = "glide-browser-bin"; };
 

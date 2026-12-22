@@ -29,7 +29,6 @@ in
         "brightness"
         "games"
         "network"
-        "niri-layout"
         "vpn"
       ]
     )
