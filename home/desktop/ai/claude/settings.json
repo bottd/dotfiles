@@ -12,7 +12,7 @@
     "allow": ["mcp__nixos__*", "Read(~/.cargo/registry/**)"],
     "deny": []
   },
-  "model": "opus",
+  "model": "sonnet",
   "enabledPlugins": {
     "humanizer@humanizer": true
   },
@@ -40,7 +40,7 @@
       ]
     }
   },
-  "advisorModel": "claude-fable-5-2",
+  "advisorModel": "opus",
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "plugins": {},
