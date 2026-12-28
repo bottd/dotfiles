@@ -12,6 +12,7 @@
     ./language.nix
     ./neovim
     ./scripts.nix
+    ./tangled.nix
     ../common/browser.nix
     ../common/ghostty.nix
     ../common/glide

@@ -73,6 +73,10 @@
       # Only used by koa's dev shell; keep its dependency tree out of the lock.
       inputs.janet-fmt.follows = "";
     };
+    tangled = {
+      url = "git+https://tangled.org/tangled.org/core?ref=refs/tags/knot-v1.21.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     tree-sitter-mog = {
       url = "git+https://git.drake.bot/drake/tree-sitter-mog";
       inputs.nixpkgs.follows = "nixpkgs";
