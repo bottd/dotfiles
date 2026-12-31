@@ -1,5 +1,5 @@
 {
-  pkgs,
+  config,
   username,
   ...
 }:
@@ -8,8 +8,7 @@
   services.greetd.enable = true;
 
   services.greetd.settings.default_session = {
-    # From system/nixOS/plasma.nix.
-    command = "${pkgs.kdePackages.plasma-workspace}/bin/startplasma-wayland";
+    command = "${config.programs.niri.package}/bin/niri-session";
     user = username;
   };
 }

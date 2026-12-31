@@ -10,6 +10,19 @@ let
 in
 {
   services.displayManager.sddm = {
+    # Breeze is Plasma's theme. Only the greeter and the QML modules it imports
+    # are here, not a Plasma session.
+    package = pkgs.kdePackages.sddm;
+    theme = "breeze";
+    extraPackages = with pkgs.kdePackages; [
+      breeze-icons
+      kirigami
+      libplasma
+      plasma-workspace
+      plasma5support
+      qtsvg
+      qtvirtualkeyboard
+    ];
     enableHidpi = false;
     settings = {
       General.GreeterEnvironment = "QT_SCALE_FACTOR=3,QT_FONT_DPI=96";
@@ -22,6 +35,10 @@ in
   # theme's folder in /run/current-system/sw. No wallpaper: a flat ink field
   # (Breeze draws its text in white).
   environment.systemPackages = [
+    (pkgs.runCommand "sddm-theme-breeze" { } ''
+      mkdir -p "$out/share/sddm/themes/breeze"
+      ln -s ${pkgs.kdePackages.plasma-desktop}/share/sddm/themes/breeze/* "$out/share/sddm/themes/breeze/"
+    '')
     (pkgs.writeTextDir "share/sddm/themes/breeze/theme.conf.user" ''
       [General]
       type=color

@@ -9,7 +9,7 @@
 
   services.displayManager.sddm = {
     enable = true;
-    # The Plasma module defaults this to true, which would skip setupScript.
+    # setupScript only runs for the X11 greeter.
     wayland.enable = false;
   };
 }

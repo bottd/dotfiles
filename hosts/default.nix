@@ -12,7 +12,7 @@
     username = "drakeb";
     autologin = true;
     features = {
-      desktopEnvironment = "plasma";
+      desktopEnvironment = "niri";
       gaming = true;
     };
     syncthing.enable = true;
@@ -29,7 +29,7 @@
     # e-ink, no dark mode
     appearances = [ "light" ];
     features = {
-      desktopEnvironment = "plasma";
+      desktopEnvironment = "niri";
       desktopApps = false;
     };
     theme = {
@@ -45,7 +45,7 @@
     system = "x86_64-linux";
     format = "nixos";
     username = "drakeb";
-    features.desktopEnvironment = "plasma";
+    features.desktopEnvironment = "niri";
     syncthing.enable = true;
     # 8.8" panel held close: the terminal (and the Dither Press sizes derived
     # from it) runs large.

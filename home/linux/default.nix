@@ -15,8 +15,8 @@
   ]
   ++ lib.optionals (features.desktopEnvironment != null) [
     ./journal.nix
-    ./kiri.nix
-    ./plasma.nix
+    ./niri.nix
+    ./noctalia.nix
   ];
 
   # Not behind desktopApps: every host sets default applications (the browser

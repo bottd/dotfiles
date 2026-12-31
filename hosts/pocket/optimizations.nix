@@ -9,8 +9,8 @@
     CPU_BOOST_ON_BAT = 0;
   };
 
-  # Hibernate after two hours asleep (PowerDevil's "Standby, then hibernate",
-  # set in ./plasma.nix): s2idle costs ~1.3%/h.
+  # Hibernate after two hours asleep (suspend-then-hibernate, set in
+  # ./default.nix and ./home.nix): s2idle costs ~1.3%/h.
   systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
 
   # The swapfile exists only for hibernation; zram (priority 5) still takes
@@ -44,7 +44,7 @@
       fast-limit = 18000;
     };
 
-    # The MXC6655 accelerometer: with nixos-hardware's video= rotation, KDE's
+    # The MXC6655 accelerometer: with nixos-hardware's video= rotation,
     # auto-rotate overshoots by 90° unless a per-unit mount matrix is added.
     # The screen stays in its fixed landscape orientation instead.
     sensor.iio.enable = false;

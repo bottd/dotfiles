@@ -6,7 +6,8 @@
   ...
 }:
 # The Quickshell bar, key overlay and level popups. Only the pocket runs it
-# (hosts/pocket/home.nix imports it); the other hosts use Plasma's panel.
+# (hosts/pocket/home.nix imports it); the other hosts use Noctalia's
+# bar (../noctalia.nix).
 let
   press = config.lib.ditherPress;
 
@@ -25,10 +26,11 @@ let
     inherit (config.lib.stylix) colors;
   };
 
-  printShader = import ./print-shader.nix {
-    inherit lib;
-    inherit (press.colors) plate;
-  };
+  printShader =
+    (import ../shaders.nix {
+      inherit lib;
+      inherit (press.colors) plate;
+    }).qtPrint;
 
   # The QML modules plus the compiled print shader, so PrintEffect.qml can
   # resolve it next to itself.
@@ -53,8 +55,8 @@ let
 
   # KeyOverlay.qml imports QMLTermWidget, and without it on the import path
   # the whole config fails to load. Wrapping the package (both `qs` and
-  # `quickshell`) means every launcher finds it: the autostart
-  # entry below or a shell.
+  # `quickshell`) means every launcher finds it: the service
+  # below or a shell.
   quickshell = pkgs.symlinkJoin {
     name = "quickshell-with-qmltermwidget";
     paths = [ pkgs.quickshell ];
@@ -100,7 +102,26 @@ in
 {
   home.packages = [ quickshell ]; # the wrapped one above
 
-  xdg.configFile = config.lib.plasma.autostart "quickshell" "qs" // {
+  systemd.user.services.quickshell = {
+    Unit = {
+      Description = "Quickshell bar and key overlay";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+      # Quickshell's hot reload keeps the modules directory's cached type list,
+      # so a switch that adds a component fails with "X is not a type". A
+      # changed module set restarts the service instead.
+      X-Restart-Triggers = [ "${quickshellModules}" ];
+    };
+    Service = {
+      ExecStart = lib.getExe quickshell;
+      Restart = "on-failure";
+      RestartSec = 2;
+      TimeoutStopSec = 5;
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  xdg.configFile = {
     "quickshell/shell.qml".source = ./shell.qml;
     "quickshell/modules".source = quickshellModules;
     "quickshell/Theme.qml" = {
@@ -159,7 +180,7 @@ in
               ]
             }
             readonly property var lockCommand: ["loginctl", "lock-session"]
-            readonly property var screenshotCommand: ["spectacle", "--region", "--background", "--copy-image"]
+            readonly property var screenshotCommand: ["niri", "msg", "action", "screenshot"]
             // The toggle's own test, for the overlay row that says which way it will go.
             readonly property var airplaneStateCommand: ["rfkill", "-n", "-o", "SOFT"]
             readonly property var launcherCommand: ${

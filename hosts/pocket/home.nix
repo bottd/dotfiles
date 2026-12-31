@@ -4,65 +4,97 @@
   pkgs,
   ...
 }:
-# What a Plasma login starts on the pocket, on top of home/linux/plasma.nix's
-# kiri-setup. The static KDE settings are in ./plasma.nix.
+# The pocket keeps its own Quickshell bar and key overlay; Noctalia runs
+# without a bar for notifications, level popups, the lock screen, idle and
+# polkit.
 let
-  inherit (config.lib.plasma) autostart;
-  press = config.lib.ditherPress;
+  batteryIdle = lib.getExe (import ../../scripts { inherit pkgs; }).battery-idle;
+  overlay = target: {
+    spawn = [
+      "qs"
+      "ipc"
+      "call"
+      target
+      "toggle"
+    ];
+  };
 in
 {
   imports = [ ../../home/linux/quickshell ];
 
-  # An 8" screen shows one window at a time: columns open full width and run to
-  # the trim, with no keyline or plate offset around them.
-  kiri.settings = {
+  wayland.windowManager.niri.settings = {
+    # 1.5: at ~343 dpi the automatic 2.0 is too big. The panel's native 60 Hz
+    # mode avoids driving it at 144 Hz on battery. nixos-hardware's kernel
+    # `video=` already rotates it.
+    output = {
+      _args = [ "eDP-1" ];
+      mode = "1600x2560@60.000";
+      scale = 1.5;
+    };
+
+    # An 8" screen shows one window at a time: columns open full width and run
+    # to the trim, with no keyline or plate offset around them.
     layout = {
       gaps = 0;
-      border.off = { };
-      shadow.off = { };
+      # Whole blocks: the shared ones carry `on`.
+      border = lib.mkForce { off = { }; };
+      shadow = lib.mkForce { off = { }; };
       tab-indicator.hide-when-single-tab = { };
     };
+    # logind handles it (./default.nix); niri would only suspend.
+    input.disable-power-key-handling = { };
+
     # The top-left corner is where a thumb rests; it kept opening the overview.
     gestures.hot-corners.off = { };
-  };
 
-  xdg.configFile =
-    autostart "pocket-terminal" "ghostty"
-    // autostart "pocket-no-panels" "kiri-setup no-panels"
-    # Plasma's notification popups live in the panel's system tray, so without
-    # a panel mako shows them (low battery, Wi-Fi).
-    // autostart "pocket-notifications" (lib.getExe pkgs.mako)
-    # 1.5: at ~343 dpi the automatic 2.0 is too big. The panel's native 60 Hz
-    # mode avoids driving it at 144 Hz on battery.
-    // autostart "pocket-display" "kscreen-doctor output.eDP-1.mode.1600x2560@60 output.eDP-1.scale.1.5";
+    spawn-at-startup = "ghostty";
 
-  # Started by pocket-notifications above.
-  services.mako = {
-    enable = true;
-    # Stylix colors the notification; these set it as a trimmed print card
-    # with an ink keyline, matching the bar's popups.
-    settings = {
-      border-radius = 0;
-      border-size = 2;
-      border-color = lib.mkForce press.colors.ink;
-      "urgency=low".border-color = lib.mkForce press.colors.ink;
-      "urgency=normal".border-color = lib.mkForce press.colors.ink;
-      "urgency=critical".border-color = lib.mkForce press.colors.danger;
-      padding = "10,14";
-      margin = "12";
+    binds = {
+      "XF86Tools" = overlay "key-overlay" // {
+        _props.repeat = false;
+      };
+      "Mod+Space" = overlay "key-overlay";
+      "Mod+B" = overlay "web";
     };
   };
 
-  # keyd turns a Super tap into F13, which Plasma reads as Tools; that opens
-  # the overlay. kiri-setup frees Tools from System Settings, its default owner.
-  xdg.dataFile."applications/pocket-key-overlay.desktop".text = ''
-    [Desktop Entry]
-    Type=Application
-    Name=Key overlay
-    Exec=qs ipc call key-overlay toggle
-    NoDisplay=true
-    StartupNotify=false
-    X-KDE-GlobalAccel-CommandShortcut=true
-    X-KDE-Shortcuts=Tools
-  '';
+  programs.noctalia.settings = {
+    bar.main.enabled = false;
+
+    # A long sleep hibernates after HibernateDelaySec (./optimizations.nix).
+    shell.session.power.suspend = "systemctl suspend-then-hibernate";
+
+    # The lit panel is the biggest battery draw (~7 W idle vs ~4.3 W off): on
+    # battery, dim after a minute, off after two, asleep after ten.
+    # scripts/battery-idle.janet does the timing.
+    idle = {
+      # Its fade to black would run even on AC, where the service does nothing.
+      pre_action_fade_seconds = 0;
+      behavior.battery = {
+        action = "command";
+        timeout = 60;
+        command = "systemctl --user start battery-idle.service";
+        resume_command = "systemctl --user stop battery-idle.service";
+      };
+    };
+  };
+
+  systemd.user.services.battery-idle = {
+    Unit = {
+      Description = "Dim, blank and sleep while idle on battery";
+      # Only Noctalia knows when input resumes.
+      PartOf = [ "noctalia.service" ];
+    };
+    Service = {
+      ExecStart = batteryIdle;
+      ExecStopPost = "${batteryIdle} restore";
+      Environment = "PATH=${
+        lib.makeBinPath [
+          config.programs.noctalia.package
+          pkgs.brightnessctl
+          pkgs.systemd
+        ]
+      }";
+    };
+  };
 }

@@ -1,6 +1,6 @@
 { pkgs, ... }:
 let
-  # Same landscape wallpaper as the Linux desktops (home/linux/plasma.nix).
+  # Same landscape wallpaper as the Linux desktops (home/linux/niri.nix).
   wallpaper = ../../assets/wallpapers/autumn-river.png;
 in
 {

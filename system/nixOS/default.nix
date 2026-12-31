@@ -28,7 +28,7 @@
   # greetd drops straight into the session; sddm gives a themed password prompt
   # (and, on pocket, is the only greeter that can rotate itself).
   ++ lib.optionals (features.desktopEnvironment != null) [
-    ./plasma.nix
+    ./niri.nix
     (if autologin then ./greetd.nix else ./sddm.nix)
   ];
 }

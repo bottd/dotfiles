@@ -1,6 +1,11 @@
-{ config, pkgs, ... }:
-# Plasma + Kiri tuned for the e-ink panel: pure white, no gaps, no offset plate.
-# The system half (hidden cursor, no KDE extras) is in ./default.nix.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+# niri and Noctalia tuned for the e-ink panel: pure white, no gaps, no offset
+# plate, and always on. No output block: niri configures the monitor itself.
 let
   inherit (config.lib.ditherPress) colors;
 
@@ -13,30 +18,37 @@ in
   programs = {
     foliate.enable = true;
     zathura.enable = true;
+
+    # Stay on when idle: a page left open stays readable, and SSH sessions and
+    # background jobs keep running.
+    noctalia.settings = {
+      idle.behavior = {
+        lock.enabled = false;
+        screen-off.enabled = false;
+      };
+      lockscreen.wallpaper = "${white}";
+    };
   };
 
-  plasma.wallpaper = {
-    landscape = white;
-    portrait = white;
-  };
-
-  kiri.settings = {
+  wayland.windowManager.niri.settings = {
+    # Hide the idle cursor: on e-ink it is one more thing to ghost.
+    cursor.hide-after-inactive-ms = 3000;
     layout = {
       gaps = 0;
       background-color = "#ffffff";
       border.inactive-color = colors.ink;
-      # E-ink renders the plate's alpha as mud.
-      shadow.off = { };
+      # E-ink renders the plate's alpha as mud. The whole block: the shared one
+      # carries `on`.
+      shadow = lib.mkForce { off = { }; };
     };
-    # Don't drag the cursor across the panel on keyboard focus changes.
-    input.warp-mouse-to-focus = null;
-  };
-
-  xdg = {
-    dataFile =
-      config.lib.plasma.bind "nvim" "ghostty -e nvim" "Meta+N"
-      // config.lib.plasma.bind "foliate" "foliate" "Meta+B";
-
-    configFile = config.lib.plasma.autostart "eink-terminal" "ghostty";
+    spawn-at-startup = "ghostty";
+    binds = {
+      "Mod+N".spawn = [
+        "ghostty"
+        "-e"
+        "nvim"
+      ];
+      "Mod+B".spawn = "foliate";
+    };
   };
 }

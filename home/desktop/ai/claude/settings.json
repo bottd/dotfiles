@@ -12,7 +12,7 @@
     "allow": ["mcp__nixos__*", "Read(~/.cargo/registry/**)"],
     "deny": []
   },
-  "model": "fable",
+  "model": "opus",
   "enabledPlugins": {
     "humanizer@humanizer": true
   },

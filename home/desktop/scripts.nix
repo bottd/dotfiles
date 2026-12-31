@@ -26,9 +26,11 @@ in
         "darwin-sign-apps"
       ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+        "battery-idle"
         "brightness"
         "games"
         "network"
+        "niri-layout"
         "vpn"
       ]
     )

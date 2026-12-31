@@ -1,4 +1,4 @@
 {
-  # Plasma's Bluedevil is the tray applet and manager.
+  # Noctalia's control center pairs and manages devices.
   hardware.bluetooth.enable = true;
 }

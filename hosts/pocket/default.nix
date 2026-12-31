@@ -3,17 +3,27 @@
   imports = [
     ./hardware-configuration.nix
     ./optimizations.nix
-    ./plasma.nix
     ./sddm.nix
     ../../system/common/linux
   ];
 
-  # This panel is mounted sideways. nixos-hardware pins it with a kernel `video=`
-  # property that the compositor honours but the SDDM greeter ignores, so rotate the
-  # greeter's X server here. Swap `right` for `left` if it comes up inverted.
-  services.displayManager.sddm.setupScript = ''
-    ${pkgs.xrandr}/bin/xrandr --output eDP-1 --rotate right
-  '';
+  services = {
+    # This panel is mounted sideways. nixos-hardware pins it with a kernel `video=`
+    # property that the compositor honours but the SDDM greeter ignores, so rotate the
+    # greeter's X server here. Swap `right` for `left` if it comes up inverted.
+    displayManager.sddm.setupScript = ''
+      ${pkgs.xrandr}/bin/xrandr --output eDP-1 --rotate right
+    '';
+
+    # Closing the lid or pressing power sleeps, then hibernates after
+    # HibernateDelaySec (./optimizations.nix).
+    logind.settings.Login = {
+      HandleLidSwitch = "suspend-then-hibernate";
+      HandlePowerKey = "suspend-then-hibernate";
+    };
+
+    upower.criticalPowerAction = "PowerOff";
+  };
 
   # WWAN: GPD's optional LTE module is a Quectel EG25-G/EC25 (USB vendor
   # 2c7c). ModemManager is already on (networking.networkmanager enables it).
@@ -46,10 +56,5 @@
       autoconnect-retries = 0;
     };
     gsm.auto-config = true;
-  };
-
-  services.upower = {
-    enable = true;
-    criticalPowerAction = "PowerOff";
   };
 }
