@@ -12,6 +12,13 @@ in
 
   programs.alvr = {
     enable = true;
+    # Its ffmpeg 6.0 doesn't compile against svt-av1 4. nixpkgs-unstable turns
+    # the encoder off the same way; drop this once 26.11 does too.
+    package = pkgs.alvr.override {
+      ffmpeg-alvr = pkgs.alvr.ffmpeg-alvr.override {
+        ffmpeg_6 = pkgs.ffmpeg_6.override { withSvtav1 = false; };
+      };
+    };
     openFirewall = true;
   };
 
