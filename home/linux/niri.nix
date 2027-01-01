@@ -1,6 +1,7 @@
 {
   config,
   features,
+  inputs,
   lib,
   pkgs,
   ...
@@ -76,6 +77,7 @@ in
 
     wayland.windowManager.niri = {
       enable = true;
+      package = inputs.biri.packages.${pkgs.stdenv.hostPlatform.system}.niri;
       # The NixOS module owns the session units and portals.
       systemd.enable = false;
       portalPackage = null;

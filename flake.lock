@@ -72,6 +72,26 @@
         "type": "github"
       }
     },
+    "biri": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798713654,
+        "narHash": "sha256-vWC4i+WeFvD46jhin+OtobScGdsMCqd9Lsd2Po8yNdY=",
+        "owner": "barrulus",
+        "repo": "biri",
+        "rev": "5812d9e4550160db5f4464442b02442b7afc2491",
+        "type": "github"
+      },
+      "original": {
+        "owner": "barrulus",
+        "repo": "biri",
+        "type": "github"
+      }
+    },
     "cl-nix-lite": {
       "inputs": {
         "flake-parts": "flake-parts_2",
@@ -910,6 +930,7 @@
     },
     "root": {
       "inputs": {
+        "biri": "biri",
         "claude-code": "claude-code",
         "flake-parts": "flake-parts",
         "glide": "glide",

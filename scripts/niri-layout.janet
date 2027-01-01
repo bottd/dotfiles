@@ -1,3 +1,7 @@
+# Splits each screen evenly between its columns, up to three; more scroll.
+# On an output with biri's `main-axis "vertical"` a column is a row, and its
+# "width" the height, so the same actions stack windows on a portrait monitor.
+
 (import spork/json)
 (import spork/sh)
 (import spork/stream)
@@ -16,99 +20,56 @@
       (when (= 0 (result :status)) result))
     ([_] nil)))
 
-(defn wide? [output]
-  (>= (get-in output [:logical :width] 0)
-      (get-in output [:logical :height] 0)))
-
-(defn ws-ids-by-orientation []
-  (def orientation-of @{})
-  (each output (values (or (niri-json "outputs") {}))
-    (put orientation-of (output :name) (if (wide? output) :landscape :portrait)))
-  (def ids {:landscape @{} :portrait @{}})
-  (each ws (or (niri-json "workspaces") [])
-    (when-let [orientation (get orientation-of (ws :output))]
-      (put (ids orientation) (ws :id) true)))
-  ids)
-
 (defn column-of [w]
   (get-in w [:layout :pos_in_scrolling_layout 0]))
 
 (defn columns [wins]
   (values (group-by (fn [w] (or (column-of w) :unpositioned)) wins)))
 
-(defn all-windows []
-  (or (niri-json "windows") []))
-
 (defn tiled [wins]
   (filter (fn [w] (not (get w :is_floating))) wins))
 
-(defn reconcile-all! [ws-ids counts wins]
-  (def by-ws
-    (group-by (fn [w] (w :workspace_id))
-              (filter (fn [w] (get ws-ids (w :workspace_id))) (tiled wins))))
-  (each ws-id (keys ws-ids)
-    (def cols (columns (get by-ws ws-id [])))
+(defn plan
+  "The niri actions for every workspace whose column count changed; updates
+  counts."
+  [counts wins]
+  (def by-ws (group-by (fn [w] (w :workspace_id)) (tiled wins)))
+  (def actions @[])
+  (each ws-id (distinct [;(keys counts) ;(keys by-ws)])
+    (def ws-wins (get by-ws ws-id []))
+    (def cols (columns ws-wins))
     (def n (length cols))
     (unless (= n (get counts ws-id))
-      (when (> n 0)
-        (def pct (string (div 100 (min n max-visible)) "%"))
-        (each col cols
-          (niri-action "set-window-width" pct "--id" (string (get (first col) :id)))))
-      (put counts ws-id n))))
+      (put counts ws-id (if (> n 0) n))
+      (def width (string (div 100 (min n max-visible)) "%"))
+      (each col cols
+        (array/push actions ["set-window-width" width "--id" (string (get (first col) :id))]))
+      # Resizing leaves the view where it was, with columns that would now fit
+      # still off-screen. Focusing the one that should come first scrolls to it.
+      (when-let [focused (find (fn [w] (get w :is_focused)) ws-wins)
+                 column (column-of focused)]
+        (def leftmost (max 1 (- column (dec max-visible))))
+        (when-let [anchor (find (fn [w] (= leftmost (column-of w))) ws-wins)]
+          (when (> n 1)
+            (each w [anchor focused]
+              (array/push actions ["focus-window" "--id" (string (w :id))])))))))
+  actions)
 
-(defn stack-side
-  "Which neighbouring column the window with id should join: :left, :right or
-  nil. Only a window alone in its column joins one, since the niri action
-  expels a window that is already stacked."
-  [id wins]
-  (when-let [w (find (fn [x] (= (x :id) id)) wins)
-             column (column-of w)]
-    (def counts
-      (frequencies (map column-of
-                        (filter (fn [x] (= (x :workspace_id) (w :workspace_id))) (tiled wins)))))
-    (defn room? [c] (< 0 (get counts c 0) max-visible))
-    (when (= 1 (get counts column))
-      (cond
-        (room? (dec column)) :left
-        (room? (inc column)) :right))))
-
-# niri splits a column's height evenly by itself. The columns are read again
-# here: the event's may be out of date.
-(defn stack! [id]
-  (when-let [side (stack-side id (all-windows))]
-    (niri-action (string "consume-or-expel-window-" side) "--id" (string id)))
-  (niri-action "set-window-width" "100%" "--id" (string id)))
+(defn reconcile! [counts]
+  # A failed query must not look like every window closing.
+  (when-let [wins (niri-json "windows")]
+    (each action (plan counts wins)
+      (niri-action ;action))))
 
 (defn run []
   (with [proc (os/spawn ["niri" "msg" "--json" "event-stream"] :p {:out :pipe})]
     (try
       (do
-        (var ws (ws-ids-by-orientation))
         (def counts @{})
-        # Window id -> workspace it was last placed on. A window is stacked when
-        # it arrives, not on every title change, so moving it by hand sticks.
-        (def placed @{})
         (each line (stream/lines (proc :out))
-          (def event (or (parse-line line) {}))
-          (def ev-type (next event))
-          (def payload (get event ev-type))
-          (case ev-type
-            :WorkspacesChanged
-            (set ws (ws-ids-by-orientation))
-            :WindowClosed
-            (do
-              (put placed (get payload :id) nil)
-              (reconcile-all! (ws :landscape) counts (all-windows)))
-            :WindowOpenedOrChanged
-            (do
-              (def w (get payload :window))
-              (def {:id id :workspace_id ws-id} w)
-              (unless (or (nil? ws-id) (= ws-id (get placed id)))
-                (put placed id ws-id)
-                (when (and (get (ws :portrait) ws-id) (not (get w :is_floating)))
-                  (stack! id)))
-              (reconcile-all! (ws :landscape) counts (all-windows)))
-            nil))
+          (case (next (or (parse-line line) {}))
+            :WindowClosed (reconcile! counts)
+            :WindowOpenedOrChanged (reconcile! counts)))
         (os/proc-wait proc)
         nil)
       ([err]
@@ -121,10 +82,6 @@
   (assert (= :WindowClosed (next (parse-line `{"WindowClosed":{"id":12}}`))))
   (assert (deep= {:WindowOpenedOrChanged {:window {:id 12}}}
                  (freeze (parse-line `{"WindowOpenedOrChanged":{"window":{"id":12,"layout":null}}}`))))
-  (assert (wide? {:logical {:width 1920 :height 1080}}))
-  (assert (wide? {:logical {:width 1080 :height 1080}}))
-  (assert (wide? {}))
-  (assert (not (wide? {:logical {:width 1080 :height 1920}})))
   (assert (= 2 (column-of {:layout {:pos_in_scrolling_layout [2 1]}})))
   (assert (= 0 (column-of {:layout {:pos_in_scrolling_layout [0 1]}})))
   (assert (= nil (column-of (parse-line `{"layout":{"pos_in_scrolling_layout":null}}`))))
@@ -142,15 +99,28 @@
   (assert (deep= [1 2 2] (freeze (sort (map length cols)))))
   (assert (deep= [1 3 4] (freeze (sort (map (fn [col] (get (first col) :id)) cols)))))
   (defn win [id ws col] {:id id :workspace_id ws :layout {:pos_in_scrolling_layout [col 1]}})
-  (assert (= :left (stack-side 2 [(win 1 1 1) (win 2 1 2)])))
-  # Already stacked, alone on the workspace, or gone: leave it.
-  (assert (nil? (stack-side 2 [(win 1 1 1) (win 2 1 1)])))
-  (assert (nil? (stack-side 1 [(win 1 1 1) (win 2 2 2)])))
-  (assert (nil? (stack-side 9 [(win 1 1 1)])))
-  # A full column: a fourth window starts the next one, a fifth joins that.
-  (def full [(win 1 1 1) (win 2 1 1) (win 3 1 1)])
-  (assert (nil? (stack-side 4 [;full (win 4 1 2)])))
-  (assert (= :right (stack-side 5 [;full (win 5 1 2) (win 4 1 3)])))
+  (def counts @{})
+  (defn planned [& wins]
+    (freeze (sort (map (fn [[_ width _ id]] [(scan-number id) width]) (plan counts wins)))))
+  (assert (deep= [[1 "100%"]] (planned (win 1 1 1))))
+  # Nothing new, so a manual resize is left alone.
+  (assert (deep= [] (planned (win 1 1 1))))
+  (assert (deep= [[1 "50%"] [2 "50%"]] (planned (win 1 1 1) (win 2 1 2))))
+  # Moving a window to another workspace resizes both.
+  (assert (deep= [[1 "100%"] [2 "100%"]] (planned (win 1 1 1) (win 2 2 1))))
+  (assert (deep= [[1 "33%"] [2 "33%"] [3 "33%"] [4 "33%"]]
+                 (planned ;(map (fn [i] (win i 1 i)) [1 2 3 4]))))
+  # An emptied workspace starts over.
+  (assert (deep= [] (planned)))
+  (assert (deep= [[5 "100%"]] (planned (win 5 1 1))))
+  # Only the focused workspace scrolls, to end on the focused column.
+  (defn focuses [& wins]
+    (freeze (seq [[name _ id] :in (plan @{} wins) :when (= name "focus-window")] id)))
+  (defn focused [w] (merge w {:is_focused true}))
+  (assert (deep= ["1" "2"] (focuses (focused (win 2 1 2)) (win 1 1 1))))
+  (assert (deep= [] (focuses (win 1 1 1) (win 2 1 2))))
+  (assert (deep= [] (focuses (focused (win 1 1 1)) (win 2 2 1) (win 3 2 2))))
+  (assert (deep= ["2" "4"] (focuses (win 1 1 1) (win 2 1 2) (win 3 1 3) (focused (win 4 1 4)))))
   (print "ok"))
 
 (defn main [script & args]

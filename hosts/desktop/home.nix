@@ -25,8 +25,8 @@
   niri.wallpapers."DP-3" = ../../assets/wallpapers/autumn-river-portrait.png;
 
   wayland.windowManager.niri.settings = {
-    # scripts/niri-layout.janet: even column widths on DP-1, and stacks of
-    # up to three windows a column on DP-3.
+    # scripts/niri-layout.janet: up to three windows share the screen evenly,
+    # side by side on DP-1 and stacked on DP-3.
     spawn-at-startup = "niri-layout";
 
     _children = [
@@ -50,6 +50,9 @@
           mode = "2560x1440";
           scale = 1.0;
           transform = "270";
+          # Windows stack downwards and scroll vertically; "column width" is
+          # the height here.
+          layout.main-axis = "vertical";
           position._props = {
             x = 2560;
             y = 0;

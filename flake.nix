@@ -29,6 +29,11 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # niri fork: adds `main-axis`, which stacks windows down a portrait monitor.
+    biri = {
+      url = "github:barrulus/biri";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
