@@ -22,6 +22,11 @@ let
             makeQtWrapper "$target" "$exe"
           '';
         }
+        # Since 26.3 Minecraft uses SDL3, which falls back to Xwayland because biri
+        # has no fifo-v1. The pointer escapes the window there.
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          qtWrapperArgs = old.qtWrapperArgs ++ [ "--set-default SDL_VIDEO_DRIVER wayland" ];
+        }
       );
 in
 {
