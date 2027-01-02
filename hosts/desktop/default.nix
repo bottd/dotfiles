@@ -10,18 +10,6 @@ in
     ./boot.nix
   ];
 
-  programs.alvr = {
-    enable = true;
-    # Its ffmpeg 6.0 doesn't compile against svt-av1 4. nixpkgs-unstable turns
-    # the encoder off the same way; drop this once 26.11 does too.
-    package = pkgs.alvr.override {
-      ffmpeg-alvr = pkgs.alvr.ffmpeg-alvr.override {
-        ffmpeg_6 = pkgs.ffmpeg_6.override { withSvtav1 = false; };
-      };
-    };
-    openFirewall = true;
-  };
-
   # Not services.ddccontrol: its ddcci kernel module can't auto-probe displays
   # since Linux 6.8, so it binds nothing.
   hardware.i2c.enable = true;
